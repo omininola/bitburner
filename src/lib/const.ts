@@ -5,6 +5,5 @@ export const SCRIPTS = {
   hack: "batch/hack.js",
   grow: "batch/grow.js",
   weaken: "batch/weaken.js",
+  share: "batch/share.js",
 };
-
-export const ROOTED: string[] = [];

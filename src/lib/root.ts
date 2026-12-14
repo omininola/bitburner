@@ -1,16 +1,18 @@
 import { NS } from "@ns";
-import { ROOTED, SCRIPTS } from "./const";
+import { SCRIPTS } from "./const";
 
-export function root(ns: NS, servers: Set<string> | string[]) {
+export function root(ns: NS, servers: Set<string>, rooted: Set<string>) {
+  ns.print(`[INFO] rooting servers (${servers.size})`);
+
   for (const server of servers) {
     if (server == "home") {
-      ROOTED.push("home");
+      rooted.add("home");
       continue;
     }
 
     if (ns.hasRootAccess(server)) {
       ns.scp(Object.values(SCRIPTS), server, "home");
-      ROOTED.push(server);
+      rooted.add(server);
       continue;
     }
 
@@ -39,7 +41,7 @@ export function root(ns: NS, servers: Set<string> | string[]) {
     if (ports >= ns.getServerNumPortsRequired(server)) {
       ns.nuke(server);
       ns.scp(Object.values(SCRIPTS), server, "home");
-      ROOTED.push(server);
+      rooted.add(server);
     }
   }
 }

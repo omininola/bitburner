@@ -1,48 +1,56 @@
 import { NS } from "@ns";
 import { getServers, exec } from "lib/main";
 import { calcFreeRam, calcDelay, calcRamUsage, calcThreads } from "./lib/calc";
-import { ROOTED, TIME_WINDOW } from "./lib/const";
+import { TIME_WINDOW } from "./lib/const";
 import { root } from "./lib/root";
 import { checkTarget } from "./lib/setup";
 
+const rooted = new Set<string>();
+
 export async function main(ns: NS) {
+  ns.disableLog("ALL");
+  ns.ui.openTail();
+
   const servers = getServers(ns);
 
   // root every server
-  root(ns, servers);
+  root(ns, servers, rooted);
 
   // find a target
   const target = getTarget(ns);
-  await ns.sleep(await checkTarget(ns, target));
+  await ns.sleep(await checkTarget(ns, target, rooted));
+  ns.print(`[INFO] done setting up target (${target})`);
 
   // find the best percentage to steal from target
   let hackPercent = calcHackPercent(ns, target);
 
+  ns.print(`[INFO] starting batches`);
   while (true) {
     const servers = getServers(ns);
-    let unrooted = [];
+    let unrooted = new Set<string>();
     for (const server of servers.values()) {
-      if (!ROOTED.includes(server)) unrooted.push(server);
+      if (!rooted.has(server)) unrooted.add(server);
     }
 
-    root(ns, unrooted);
+    if (unrooted.size > 0) root(ns, unrooted, rooted);
 
     const threads = calcThreads(ns, target, hackPercent);
     const ramUsage = calcRamUsage(ns, threads);
 
-    if (ROOTED.length == 0) {
-      ns.tprint("No server could run the batch.");
+    if (rooted.size == 0) {
+      ns.print("[WARN] no servers available");
       break;
     }
 
     let rootedTried = 0;
     let batchesSent = 0;
-    for (const server of ROOTED) {
+
+    for (const server of rooted) {
       const freeRam = calcFreeRam(ns, server);
 
       if (freeRam < ramUsage.total) {
         rootedTried++;
-        if (rootedTried >= ROOTED.length) {
+        if (rootedTried >= rooted.size) {
           await ns.sleep(
             ns.getWeakenTime(target) - batchesSent * TIME_WINDOW * 4,
           );
@@ -102,5 +110,6 @@ function getTarget(ns: NS) {
 
 // TODO: implement calcHackPercent
 export function calcHackPercent(ns: NS, target: string) {
-  return 20 / 100;
+  const percent = ns.args[1] ? Number(ns.args[1]) : 20;
+  return percent / 100;
 }

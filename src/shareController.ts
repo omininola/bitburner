@@ -1,27 +1,24 @@
 import { NS } from "@ns";
 import { calcFreeRam } from "./lib/calc";
-import { SHARE_RATIO } from "./lib/const";
-import { copy } from "./lib/copy";
+import { SCRIPTS, SHARE_RATIO } from "./lib/const";
 import { getServers } from "./lib/main";
 
 export async function main(ns: NS) {
   const servers = getServers(ns);
 
-  const script = "batch/share.js";
-
   while (true) {
     for (const server of servers) {
-      copy(ns, script);
+      if (ns.scriptRunning(SCRIPTS.share, server)) continue;
 
       const free = calcFreeRam(ns, server);
       const toUse = free * SHARE_RATIO;
 
-      const threads = Math.floor(toUse / ns.getScriptRam(script));
+      const threads = Math.floor(toUse / ns.getScriptRam(SCRIPTS.share));
       if (threads <= 0) continue;
 
-      ns.exec(script, server, { threads: threads });
+      ns.exec(SCRIPTS.share, server, { threads: threads });
     }
 
-    await ns.sleep(10 * 1000); // 10 seconds
+    await ns.sleep(100); // 10 seconds
   }
 }
