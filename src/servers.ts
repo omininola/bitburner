@@ -3,6 +3,10 @@ import { NS } from "@ns";
 export async function main(ns: NS) {
   ns.disableLog("ALL");
   ns.ui.openTail();
+  ns.atExit(() => {
+    ns.toast("every cloud server is maxxed out!", "info");
+    ns.ui.closeTail();
+  });
 
   const minRam = 2 ** 7; // should be 128GiB
   const purchaseCost = ns.cloud.getServerCost(minRam);

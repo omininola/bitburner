@@ -84,8 +84,13 @@ export async function main(ns: NS) {
           continue;
         }
 
-        ns.print(`[SUCCESS] ${contract} at ${server} succeed (${answer})`);
-        ns.toast(`${contract} at ${server} succeed`, "success");
+        ns.print(
+          `[SUCCESS] ${contract} at ${server} succeed (${answer}): ${success}`,
+        );
+        ns.toast(
+          `${contract} at ${server} succeed (${answer}): ${success}`,
+          "success",
+        );
       }
     }
 

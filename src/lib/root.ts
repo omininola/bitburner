@@ -2,8 +2,6 @@ import { NS } from "@ns";
 import { SCRIPTS } from "./const";
 
 export function root(ns: NS, servers: Set<string>, rooted: Set<string>) {
-  ns.print(`[INFO] rooting servers (${servers.size})`);
-
   for (const server of servers) {
     if (server == "home") {
       rooted.add("home");

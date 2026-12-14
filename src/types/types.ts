@@ -27,3 +27,11 @@ export type Delay = {
   grow: number;
   weakenGrow: number;
 };
+
+export type Target = {
+  name: string;
+  weakenTime: number;
+  maxMoney: number;
+  isReady: boolean;
+  isGettingReady: boolean;
+};
