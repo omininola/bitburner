@@ -29,12 +29,6 @@ export function exec(
   return ns.exec(SCRIPTS[method], server, { threads: threads }, target, delay);
 }
 
-export function calcFreeRam(ns: NS, server: string) {
-  const max = ns.getServerMaxRam(server);
-  const used = ns.getServerUsedRam(server);
-  return max - used;
-}
-
 export function isTargetReady(ns: NS, target: string) {
   const maxMoney = ns.getServerMaxMoney(target);
   const curMoney = ns.getServerMoneyAvailable(target);

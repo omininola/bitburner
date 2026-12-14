@@ -2,6 +2,12 @@ import { NS } from "@ns";
 import { SCRIPTS, TIME_WINDOW } from "./const";
 import { Delay, RamUsage, Threads } from "/types/types";
 
+export function calcFreeRam(ns: NS, server: string) {
+  const max = ns.getServerMaxRam(server);
+  const used = ns.getServerUsedRam(server);
+  return max - used;
+}
+
 export function calcRamUsage(ns: NS, threads: Threads): RamUsage {
   const hack = ns.getScriptRam(SCRIPTS.hack) * threads.hack;
   const weakenHack = ns.getScriptRam(SCRIPTS.weaken) * threads.weakenHack;

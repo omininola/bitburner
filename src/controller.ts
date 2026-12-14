@@ -1,6 +1,6 @@
 import { NS } from "@ns";
-import { getServers, calcFreeRam, exec } from "lib/main";
-import { calcDelay, calcRamUsage, calcThreads } from "./lib/calc";
+import { getServers, exec } from "lib/main";
+import { calcFreeRam, calcDelay, calcRamUsage, calcThreads } from "./lib/calc";
 import { ROOTED, TIME_WINDOW } from "./lib/const";
 import { root } from "./lib/root";
 import { checkTarget } from "./lib/setup";

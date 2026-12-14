@@ -1,7 +1,8 @@
 import { NS } from "@ns";
-import { exec, calcFreeRam, isTargetReady } from "./main";
+import { exec, isTargetReady } from "./main";
 import { ROOTED, SCRIPTS } from "./const";
 import { SetupMethod, SetupThreads } from "/types/types";
+import { calcFreeRam } from "./calc";
 
 export async function checkTarget(ns: NS, target: string) {
   if (!isTargetReady(ns, target)) return await setupTarget(ns, target);
