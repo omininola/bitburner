@@ -56,14 +56,16 @@ export async function main(ns: NS) {
 
         const func = TYPE_MAP.get(type);
         if (!func) {
-          ns.print(`[WARN] function for '${type}' not implemented yet`);
+          ns.print(
+            `\u00b1[33m[WARN] function for '${type}' not implemented yet\u00b1[0m`,
+          );
           continue;
         }
 
         const answer = func(data);
         if (!answer) {
           ns.print(
-            `[WARN] ${server} ==> ${contract} [${ns.codingcontract.getContractType(contract, server)}] is undefined`,
+            `\u00b1[33m[WARN] ${server} ==> ${contract} [${ns.codingcontract.getContractType(contract, server)}] is undefined\u00b1[0m`,
           );
           continue;
         }
@@ -73,19 +75,16 @@ export async function main(ns: NS) {
         success = ns.codingcontract.attempt(answer, contract, server);
 
         if (success == "") {
-          ns.toast(
-            `${contract} at ${server} failed with answer (${answer})`,
-            "error",
-          );
-
           ns.print(
-            `ERROR: ${contract} at ${server} failed with answer (${answer})`,
+            `\u00b1[31m[ERROR] ${contract} at ${server} failed (${answer})\u00b1[0m`,
           );
+          ns.toast(`${contract} at ${server} failed (${answer})`, "error");
 
           failed.add(contract);
           continue;
         }
 
+        ns.print(`[SUCCESS] ${contract} at ${server} succeed (${answer})`);
         ns.toast(`${contract} at ${server} succeed`, "success");
       }
     }
@@ -172,16 +171,21 @@ function algorithmicStockTraderI(data: any) {
   return maxWindow;
 }
 
-// TODO: implement findLargestPrimeFactor
 function findLargestPrimeFactor(data: any) {
-  // A prime factor is a factor that is a prime number. What is the largest prime factor of 681902621?
-  // 681902621
-  // const input = data as number;
+  const input = data as number;
 
-  // const primes = new Set<number>([2, 3, 5, 7]);
-  // let largest = 1;
+  let target = input;
+  let factors = [];
 
-  // return largest;
+  let start = 2;
+  while (target > 1) {
+    if (target % start == 0) {
+      target /= start;
+      factors.push(start);
+    } else start++;
+  }
+
+  return factors[factors.length - 1];
 }
 
 function subarrayWithMaximumSum(data: any) {

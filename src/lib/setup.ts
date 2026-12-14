@@ -10,8 +10,6 @@ export async function checkTarget(ns: NS, target: string, rooted: Set<string>) {
 }
 
 async function setupTarget(ns: NS, target: string, rooted: Set<string>) {
-  ns.print(`[INFO] setting up target ${target}...`);
-
   const threads = calcThreadsForSetup(ns, target);
 
   const growRam = ns.getScriptRam(SCRIPTS.grow);
@@ -19,6 +17,10 @@ async function setupTarget(ns: NS, target: string, rooted: Set<string>) {
 
   const growTime = ns.getGrowTime(target);
   const weakenTime = ns.getWeakenTime(target);
+
+  ns.print(
+    `[INFO] setting up target (${target}) [${ns.format.time(weakenTime)}]`,
+  );
 
   await execThreads(
     ns,
