@@ -75,7 +75,7 @@ async function execThreads(
   }
 }
 
-function calcThreadsForSetup(ns: NS, target: string): SetupThreads {
+export function calcThreadsForSetup(ns: NS, target: string): SetupThreads {
   const maxMoney = ns.getServerMaxMoney(target);
   const curMoney = ns.getServerMoneyAvailable(target);
 

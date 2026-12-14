@@ -103,7 +103,7 @@ export async function main(ns: NS) {
 }
 
 // TODO: implement getTarget
-function getTarget(ns: NS) {
+export function getTarget(ns: NS) {
   const target = ns.args[0] ? ns.args[0].toString() : "phantasy";
   return target;
 }

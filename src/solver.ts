@@ -36,6 +36,9 @@ import { getServers } from "./lib/main";
 const TYPE_MAP = new Map<string, Function>([
   ["Encryption I: Caesar Cipher", (data: any) => encriptionI(data)],
   ["Compression I: RLE Compression", (data: any) => compressionI(data)],
+  ["Algorithmic Stock Trader I", (data: any) => algorithmicStockTraderI(data)],
+  ["Find Largest Prime Factor", (data: any) => findLargestPrimeFactor(data)],
+  ["Subarray with Maximum Sum", (data: any) => subarrayWithMaximumSum(data)],
 ]);
 
 export async function main(ns: NS) {
@@ -43,15 +46,8 @@ export async function main(ns: NS) {
   ns.ui.openTail();
 
   while (true) {
-    const servers = getServers(ns);
-    const contracts = new Map<string, string[]>();
-
-    for (const s of servers) {
-      const ls = ns.ls(s, ".cct");
-      if (ls.length == 0) continue;
-
-      contracts.set(s, ls);
-    }
+    const contracts = getContracts(ns);
+    const failed = new Set<string>();
 
     for (let [server, list] of contracts) {
       for (const contract of list) {
@@ -65,16 +61,32 @@ export async function main(ns: NS) {
         }
 
         const answer = func(data);
-        const success = ns.codingcontract.attempt(answer, contract, server);
+        if (!answer) {
+          ns.print(
+            `[WARN] ${server} ==> ${contract} [${ns.codingcontract.getContractType(contract, server)}] is undefined`,
+          );
+          continue;
+        }
 
-        ns.print("=============== Contract =============");
-        ns.print(`NAME: ${contract}`);
-        ns.print(`SERV: ${server}`);
-        ns.print(`TYPE: ${type}`);
-        ns.print(`DATA: ${data}`);
-        ns.print(`ANSW: ${answer}`);
-        ns.print(`SUCC: ${success}`);
-        ns.print("======================================\n");
+        let success;
+        if (failed.has(contract)) continue;
+        success = ns.codingcontract.attempt(answer, contract, server);
+
+        if (success == "") {
+          ns.toast(
+            `${contract} at ${server} failed with answer (${answer})`,
+            "error",
+          );
+
+          ns.print(
+            `ERROR: ${contract} at ${server} failed with answer (${answer})`,
+          );
+
+          failed.add(contract);
+          continue;
+        }
+
+        ns.toast(`${contract} at ${server} succeed`, "success");
       }
     }
 
@@ -82,9 +94,22 @@ export async function main(ns: NS) {
   }
 }
 
+export function getContracts(ns: NS) {
+  const servers = getServers(ns);
+  const contracts = new Map<string, string[]>();
+  for (const s of servers) {
+    const ls = ns.ls(s, ".cct");
+    if (ls.length == 0) continue;
+
+    contracts.set(s, ls);
+  }
+
+  return contracts;
+}
+
 function encriptionI(data: any) {
-  const input = data[0];
-  const shift = data[1];
+  const input = data[0] as string;
+  const shift = data[1] as number;
 
   const alphabetSize = 26;
   const limit = 65;
@@ -106,7 +131,7 @@ function encriptionI(data: any) {
 }
 
 function compressionI(data: any) {
-  const input = data;
+  const input = data as string;
 
   let lastChar = input[0];
   let count = 0;
@@ -131,4 +156,49 @@ function compressionI(data: any) {
 
   output += `${count}${lastChar}`;
   return output;
+}
+
+function algorithmicStockTraderI(data: any) {
+  const input = data as number[];
+
+  let maxWindow = 0;
+  for (let i = 0; i < input.length; i++) {
+    for (let j = i + 1; j < input.length; j++) {
+      const curWindow = input[j] - input[i];
+      if (curWindow > maxWindow) maxWindow = curWindow;
+    }
+  }
+
+  return maxWindow;
+}
+
+// TODO: implement findLargestPrimeFactor
+function findLargestPrimeFactor(data: any) {
+  // A prime factor is a factor that is a prime number. What is the largest prime factor of 681902621?
+  // 681902621
+  // const input = data as number;
+
+  // const primes = new Set<number>([2, 3, 5, 7]);
+  // let largest = 1;
+
+  // return largest;
+}
+
+function subarrayWithMaximumSum(data: any) {
+  const input = data as number[];
+  const inputSize = input.length;
+
+  let maxScore;
+  for (let size = 1; size < inputSize; size++) {
+    for (let pointer = 0; pointer <= inputSize - size; pointer++) {
+      const score = input
+        .slice(pointer, pointer + size)
+        .reduce((acc, cur) => acc + cur, 0);
+
+      if (!maxScore) maxScore = score;
+      if (score > maxScore) maxScore = score;
+    }
+  }
+
+  return maxScore;
 }
