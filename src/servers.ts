@@ -8,8 +8,11 @@ export async function main(ns: NS) {
     ns.ui.closeTail();
   });
 
-  const minRam = 2 ** 7; // should be 128GiB
+  const minRam = 16;
   const purchaseCost = ns.cloud.getServerCost(minRam);
+
+  ns.print(`starting servers.js`);
+  ns.print(`cost to start: ${ns.format.money(purchaseCost)}`);
 
   let maxedOut = 0;
 
@@ -18,9 +21,9 @@ export async function main(ns: NS) {
 
   while (maxedOut < maxCloudServers) {
     const servers = ns.cloud.getServerNames();
-    const curMoney = ns.getServerMoneyAvailable("home");
 
     for (let i = servers.length; i < maxCloudServers; i++) {
+      const curMoney = ns.getServerMoneyAvailable("home");
       if (curMoney >= purchaseCost) {
         const name = `jorge-${(i + 1).toString().padStart(2, "0")}`;
         const server = ns.cloud.purchaseServer(name, minRam);
@@ -35,6 +38,7 @@ export async function main(ns: NS) {
       const doubleRam = ns.getServerMaxRam(server) * 2;
       const upgradeCost = ns.cloud.getServerUpgradeCost(server, doubleRam);
 
+      const curMoney = ns.getServerMoneyAvailable("home");
       if (curMoney >= upgradeCost) {
         ns.cloud.upgradeServer(server, doubleRam);
         if (doubleRam >= maxRam) maxedOut++;

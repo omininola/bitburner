@@ -1,14 +1,13 @@
 import { NS } from "@ns";
-import { getServers, exec, isTargetReady } from "lib/main";
+import { getServers, exec } from "lib/main";
 import { calcFreeRam, calcDelay, calcRamUsage, calcThreads } from "./lib/calc";
 import { TIME_WINDOW } from "./lib/const";
 import { root } from "./lib/root";
 import { checkTarget } from "./lib/setup";
-import { Delay, Target, Threads } from "./types/types";
+import { Delay, Threads } from "./types/types";
 
 export async function main(ns: NS) {
   ns.disableLog("ALL");
-  ns.ui.openTail();
 
   const rooted = new Set<string>();
   const servers = getServers(ns);
@@ -18,9 +17,13 @@ export async function main(ns: NS) {
   ns.print(`[INFO] rooting initial servers (${servers.size})`);
 
   // find a target
-  const target = getTarget(ns, servers);
+  const target = getTarget(ns);
   await ns.sleep(await checkTarget(ns, target, rooted));
   ns.print(`[INFO] done setting up target (${target})`);
+
+  ns.atExit(() => {
+    ns.tprint(`[WARN] done ${target}`);
+  });
 
   // find the best percentage to steal from target
   let hackPercent = calcHackPercent(ns, target);
@@ -43,7 +46,6 @@ export async function main(ns: NS) {
 
     const threads = calcThreads(ns, target, hackPercent);
     const ramUsage = calcRamUsage(ns, threads);
-    const delay = calcDelay(ns, target);
 
     let rootedTried = 0;
     let batchesSent = 0;
@@ -53,14 +55,15 @@ export async function main(ns: NS) {
       if (freeRam < ramUsage.total) {
         rootedTried++;
         if (rootedTried >= rooted.size) {
-          const sleepTime =
-            ns.getWeakenTime(target) - batchesSent * TIME_WINDOW * 4;
-          await ns.sleep(sleepTime);
+          await ns.sleep(
+            ns.getWeakenTime(target) - batchesSent * TIME_WINDOW * 4,
+          );
           rootedTried = 0;
         }
         continue;
       }
 
+      const delay = calcDelay(ns, target);
       execBatch(ns, target, server, threads, delay);
 
       batchesSent++;
@@ -121,49 +124,8 @@ function execBatch(
 //
 // NOTE: this should return a target set based on score eventually every
 // target should be ready and being attacked if enough RAM is granted
-export function getTarget(ns: NS, servers: Set<string>) {
-  const targets = servers;
-  const hackLevel = ns.getHackingLevel();
-
-  const cloudServers = ns.cloud.getServerNames();
-
-  let availableTargets: Target[] = [];
-  for (const target of targets) {
-    if (target == "home") continue;
-    if (cloudServers.includes(target)) continue;
-
-    const maxMoney = ns.getServerMaxMoney(target);
-    if (maxMoney == 0) continue;
-
-    const weakenTime = ns.getWeakenTime(target);
-
-    const requiredLevel = ns.getServerRequiredHackingLevel(target);
-    if (hackLevel >= requiredLevel)
-      availableTargets.push({
-        name: target,
-        weakenTime: weakenTime,
-        maxMoney: maxMoney,
-        isReady: isTargetReady(ns, target),
-        isGettingReady: false,
-      });
-  }
-
-  let bestAvailable = null;
-  for (const target of availableTargets) {
-    if (!bestAvailable) bestAvailable = target;
-
-    const oldScore = bestAvailable.maxMoney / bestAvailable.weakenTime;
-    const score = target.maxMoney / target.weakenTime;
-
-    if (score > oldScore) bestAvailable = target;
-    // ns.tprint(
-    //   `${target.name} ==> wt: ${ns.format.time(target.weakenTime)} | mm: ${ns.format.money(target.maxMoney)}`,
-    // );
-  }
-
-  // ns.tprint(bestAvailable);
-
-  const target = ns.args[0] ? ns.args[0].toString() : "phantasy";
+export function getTarget(ns: NS) {
+  const target = ns.args[0] ? ns.args[0].toString() : "n00dles";
   return target;
 }
 

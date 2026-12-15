@@ -4,7 +4,7 @@ import { SCRIPTS } from "./const";
 export function root(ns: NS, servers: Set<string>, rooted: Set<string>) {
   for (const server of servers) {
     if (server == "home") {
-      rooted.add("home");
+      if (ns.getServerMaxRam("home") > 2 ** 10) rooted.add("home");
       continue;
     }
 

@@ -1,9 +1,9 @@
 import { NS } from "@ns";
 
 const files: string[] = [
-  "controller.js",
   "servers.js",
   "solver.js",
+  "master.js",
   "shareController.js",
 ];
 

@@ -1,4 +1,5 @@
 import { NS } from "@ns";
+import { COLORS } from "./lib/colors";
 import { getServers, isTargetReady } from "./lib/main";
 
 // FIX: the entire code what the hell did i do here?
@@ -30,9 +31,10 @@ export async function main(ns: NS) {
 
     const timeToWeaken = ns.format.time(ns.getWeakenTime(server)).padEnd(30);
     const money = ns.format.money(maxMoney);
+    const curMoney = ns.format.money(ns.getServerMoneyAvailable(server));
 
     ns.tprint(
-      `[TARGET] ${serverName} | ${isHackable ? "\u001b[36m" : "\u001b[33m"}hacking level: ${hackableStr}\u001b[0m | ${isReady ? "\u001b[36m" : "\u001b[33m"}target ready: ${readyStr}\u001b[0m | ${timeToWeaken} | ${money}`,
+      `[TARGET] ${serverName} | ${isHackable ? COLORS.cyan : COLORS.yellow}hacking level: ${hackableStr}${COLORS.reset} | ${isReady ? COLORS.cyan : COLORS.yellow}target ready: ${readyStr}${COLORS.reset} | ${timeToWeaken} | ${curMoney} / ${money}`,
     );
 
     // 10 hours 60 minutes 60 seconds

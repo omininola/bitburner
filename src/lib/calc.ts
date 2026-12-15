@@ -5,6 +5,7 @@ import { Delay, RamUsage, Threads } from "/types/types";
 export function calcFreeRam(ns: NS, server: string) {
   const max = ns.getServerMaxRam(server);
   const used = ns.getServerUsedRam(server);
+  if (server == "home") return max - used - 40;
   return max - used;
 }
 
@@ -24,11 +25,11 @@ export function calcThreads(
   hackPercent: number,
 ): Threads {
   const maxMoney = ns.getServerMaxMoney(target);
-  const assumedStolenAmount = maxMoney * hackPercent;
+  const hackAmount = maxMoney * hackPercent;
 
   const weakenPower = ns.weakenAnalyze(1);
 
-  let hack = Math.floor(ns.hackAnalyzeThreads(target, assumedStolenAmount));
+  let hack = Math.floor(ns.hackAnalyzeThreads(target, hackAmount));
   const hackSec = ns.hackAnalyzeSecurity(hack, target);
 
   let weakenHack = Math.ceil(hackSec / weakenPower);
