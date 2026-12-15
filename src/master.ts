@@ -13,8 +13,10 @@ export async function main(ns: NS) {
   ns.atExit(() => {
     ns.print(rooted);
     for (const s of rooted) {
-      if (ns.isRunning("controller.js", s))
-        ns.kill(ns.getRunningScript("controller.js", s));
+      if (ns.isRunning("controller.js", s)) {
+        const pid = ns.getRunningScript("controller.js", s)?.pid;
+        if (pid) ns.kill(pid);
+      }
     }
   });
 
