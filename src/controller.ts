@@ -5,6 +5,7 @@ import { COLORS } from './lib/colors'
 import { TIME_WINDOW } from './lib/const'
 import { root } from './lib/root'
 import { checkTarget } from './lib/setup'
+import { wrapper, WrapperType } from './lib/wrapper'
 import { Delay, Threads } from './types/types'
 
 export async function main(ns: NS) {
@@ -15,21 +16,21 @@ export async function main(ns: NS) {
 
     // root every server
     root(ns, servers, rooted)
-    ns.print(`${COLORS.cyan}[INFO] rooting initial servers (${servers.size})${COLORS.reset}`)
+    ns.print(wrapper(`rooting initial servers (${servers.size})`, WrapperType.INFO))
 
     // find a target
     const target = getTarget(ns)
     await ns.sleep(await checkTarget(ns, target, rooted))
-    ns.print(`${COLORS.cyan}[INFO] done setting up target (${target})${COLORS.reset}`)
+    ns.print(wrapper(`done setting up target (${target})`, WrapperType.INFO))
 
     ns.atExit(() => {
-        ns.tprint(`${COLORS.yellow}[WARN] done ${target}${COLORS.reset}`)
+        ns.tprint(wrapper(`finished hacking ${target}`, WrapperType.WARN))
     })
 
     // find the best percentage to steal from target
     let hackPercent = calcHackPercent(ns, target)
 
-    ns.print(`${COLORS.cyan}[INFO] starting batches [${ns.format.time(ns.getWeakenTime(target) + TIME_WINDOW * 2)}]${COLORS.reset}`)
+    ns.print(wrapper(`starting batches [${ns.format.time(ns.getWeakenTime(target) + TIME_WINDOW * 2)}]`, WrapperType.INFO))
     while (true) {
         const servers = getServers(ns)
         let unrooted = new Set<string>()
@@ -39,7 +40,7 @@ export async function main(ns: NS) {
 
         if (unrooted.size > 0) root(ns, unrooted, rooted)
         if (rooted.size == 0) {
-            ns.print(`${COLORS.yellow}[WARN] no servers available${COLORS.yellow}`)
+            ns.print(wrapper(`no servers available`, WrapperType.WARN))
             break
         }
 
