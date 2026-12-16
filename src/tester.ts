@@ -6,8 +6,13 @@ export async function main(ns: NS) {
     ns.disableLog('ALL')
     ns.ui.openTail()
 
-    const dummies = (ns.args[0] as number) || 10
-    ns.tprint(dummies)
+    const flags = ns.flags([['d', 10]])
+
+    const min = 1
+    const max = 100
+    const dummies = Math.min(Math.max(flags['r'], min), max)
+
+    ns.tprint(`${COLORS.cyan}[INFO] testing every implemented solver with ${dummies} dummies${COLORS.reset}`)
     for (const [type, func] of TYPE_MAP) {
         if (!func) {
             ns.print(`${COLORS.yellow}[WARN] [${type}] not implemented yet`)
