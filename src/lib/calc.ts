@@ -1,58 +1,55 @@
-import { NS } from "@ns";
-import { SCRIPTS, TIME_WINDOW } from "./const";
-import { Delay, RamUsage, Threads } from "/types/types";
+import { NS } from '@ns'
+import { COLORS } from './colors'
+import { SCRIPTS, TIME_WINDOW } from './const'
+import { Delay, RamUsage, Threads } from '/types/types'
 
 export function calcFreeRam(ns: NS, server: string) {
-  const max = ns.getServerMaxRam(server);
-  const used = ns.getServerUsedRam(server);
-  if (server == "home") return max - used - 40;
-  return max - used;
+    const max = ns.getServerMaxRam(server)
+    const used = ns.getServerUsedRam(server)
+    if (server == 'home') return max - used - 40
+    return max - used
 }
 
 export function calcRamUsage(ns: NS, threads: Threads): RamUsage {
-  const hack = ns.getScriptRam(SCRIPTS.hack) * threads.hack;
-  const weakenHack = ns.getScriptRam(SCRIPTS.weaken) * threads.weakenHack;
-  const grow = ns.getScriptRam(SCRIPTS.grow) * threads.grow;
-  const weakenGrow = ns.getScriptRam(SCRIPTS.weaken) * threads.weakenGrow;
-  const total = hack + weakenHack + grow + weakenGrow;
+    const hack = ns.getScriptRam(SCRIPTS.hack) * threads.hack
+    const weakenHack = ns.getScriptRam(SCRIPTS.weaken) * threads.weakenHack
+    const grow = ns.getScriptRam(SCRIPTS.grow) * threads.grow
+    const weakenGrow = ns.getScriptRam(SCRIPTS.weaken) * threads.weakenGrow
+    const total = hack + weakenHack + grow + weakenGrow
 
-  return { hack, weakenHack, grow, weakenGrow, total };
+    return { hack, weakenHack, grow, weakenGrow, total }
 }
 
-export function calcThreads(
-  ns: NS,
-  target: string,
-  hackPercent: number,
-): Threads {
-  const maxMoney = ns.getServerMaxMoney(target);
-  const hackAmount = maxMoney * hackPercent;
+export function calcThreads(ns: NS, target: string, hackPercent: number): Threads {
+    const maxMoney = ns.getServerMaxMoney(target)
+    const hackAmount = maxMoney * hackPercent
 
-  const weakenPower = ns.weakenAnalyze(1);
+    const weakenPower = ns.weakenAnalyze(1)
 
-  let hack = Math.floor(ns.hackAnalyzeThreads(target, hackAmount));
-  const hackSec = ns.hackAnalyzeSecurity(hack, target);
+    let hack = Math.floor(ns.hackAnalyzeThreads(target, hackAmount))
+    const hackSec = ns.hackAnalyzeSecurity(hack, target)
 
-  let weakenHack = Math.ceil(hackSec / weakenPower);
+    let weakenHack = Math.ceil(hackSec / weakenPower)
 
-  const stolenAmount = Math.ceil(maxMoney * (ns.hackAnalyze(target) * hack));
-  const multiplier = maxMoney / (maxMoney - stolenAmount);
-  let grow = Math.ceil(ns.growthAnalyze(target, multiplier));
-  const growSec = ns.growthAnalyzeSecurity(grow);
+    const stolenAmount = Math.ceil(maxMoney * (ns.hackAnalyze(target) * hack))
+    const multiplier = Math.max(maxMoney / (maxMoney - stolenAmount), 1)
+    let grow = Math.max(Math.ceil(ns.growthAnalyze(target, multiplier)), 1)
+    const growSec = ns.growthAnalyzeSecurity(grow)
 
-  let weakenGrow = Math.ceil(growSec / weakenPower);
+    let weakenGrow = Math.ceil(growSec / weakenPower)
 
-  return { hack, weakenHack, grow, weakenGrow };
+    return { hack, weakenHack, grow, weakenGrow }
 }
 
 export function calcDelay(ns: NS, target: string): Delay {
-  const hackTime = ns.getHackTime(target);
-  const growTime = ns.getGrowTime(target);
-  const weakenTime = ns.getWeakenTime(target);
+    const hackTime = ns.getHackTime(target)
+    const growTime = ns.getGrowTime(target)
+    const weakenTime = ns.getWeakenTime(target)
 
-  const hack = weakenTime - hackTime - TIME_WINDOW;
-  const weakenHack = 0;
-  const grow = weakenTime - growTime + TIME_WINDOW;
-  const weakenGrow = TIME_WINDOW * 2;
+    const hack = weakenTime - hackTime - TIME_WINDOW
+    const weakenHack = 0
+    const grow = weakenTime - growTime + TIME_WINDOW
+    const weakenGrow = TIME_WINDOW * 2
 
-  return { hack, weakenHack, grow, weakenGrow };
+    return { hack, weakenHack, grow, weakenGrow }
 }

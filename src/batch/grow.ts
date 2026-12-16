@@ -1,5 +1,5 @@
-import { NS } from "@ns";
+import { NS } from '@ns'
 
 export async function main(ns: NS) {
-  await ns.grow(ns.args[0].toString(), { additionalMsec: Number(ns.args[1]) });
+    await ns.grow(ns.args[0].toString(), { additionalMsec: Number(ns.args[1]) })
 }
