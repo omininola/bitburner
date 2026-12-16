@@ -1,5 +1,5 @@
 import { CodingContractName, NS } from '@ns'
-import { dfs } from '../lib/algorithm'
+import { dfs, viegenere } from '../lib/algorithm'
 import { COLORS } from '../lib/colors'
 import { factorial, isPrime } from '../lib/math'
 import { getServers } from '../starter'
@@ -286,19 +286,6 @@ function arrayJumpingGameII(data: any) {
 function encriptionII(data: any) {
     const input = data[0] as string
     const key = data[1] as string
-
-    function viegenere(row: string, col: string) {
-        const min = 65
-        const max = 90
-
-        const start = row.charCodeAt(0)
-        const shift = col.charCodeAt(0) % min
-
-        let charInt = start + shift
-        if (charInt > max) charInt = charInt - max + min - 1
-
-        return String.fromCharCode(charInt)
-    }
 
     let output = ''
     for (let i = 0; i < input.length; i++) {

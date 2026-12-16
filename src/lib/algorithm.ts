@@ -12,3 +12,16 @@ export function dfs(pointer: number, list: number[]): number {
     // dead end
     return 0
 }
+
+export function viegenere(row: string, col: string) {
+    const min = 65
+    const max = 90
+
+    const start = row.charCodeAt(0)
+    const shift = col.charCodeAt(0) % min
+
+    let charInt = start + shift
+    if (charInt > max) charInt = charInt - max + min - 1
+
+    return String.fromCharCode(charInt)
+}
