@@ -1,5 +1,6 @@
 import { CodingContractName, NS } from '@ns'
 import { COLORS } from './lib/colors'
+import { clamp } from './lib/math'
 import { TYPE_MAP } from './solver'
 
 export async function main(ns: NS) {
@@ -10,7 +11,7 @@ export async function main(ns: NS) {
 
     const min = 1
     const max = 100
-    const dummies = Math.min(Math.max(flags['r'], min), max)
+    const dummies = clamp(flags['r'], min, max)
 
     ns.tprint(`${COLORS.cyan}[INFO] testing every implemented solver with ${dummies} dummies${COLORS.reset}`)
     for (const [type, func] of TYPE_MAP) {

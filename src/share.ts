@@ -3,6 +3,7 @@ import { calcFreeRam } from './lib/calc'
 import { COLORS } from './lib/colors'
 import { SCRIPTS } from './lib/const'
 import { getServers } from './lib/main'
+import { clamp } from './lib/math'
 
 export async function main(ns: NS) {
     const servers = getServers(ns)
@@ -11,7 +12,7 @@ export async function main(ns: NS) {
 
     const min = 0.1
     const max = 1.0
-    const ratio = Math.min(Math.max(flags['r'], min), max)
+    const ratio = clamp(flags['r'], min, max)
 
     ns.tprint(`${COLORS.cyan}[INFO] started sharing RAM with ${ratio} ratio${COLORS.reset}`)
     while (true) {
