@@ -1,10 +1,11 @@
 import { NS } from '@ns'
 import { COLORS } from './lib/colors'
-import { getServers, isTargetReady } from './lib/main'
+import { isTargetReady } from './lib/main'
+import { getServers } from './starter'
 
 // FIX: the entire code what the hell did i do here?
 export async function main(ns: NS) {
-    const servers = getServers(ns)
+    const servers = getServers()
     const cloudServer = ns.cloud.getServerNames()
 
     const serversWithMoney = new Map<string, number>()
@@ -35,7 +36,5 @@ export async function main(ns: NS) {
         ns.tprint(
             `[TARGET] ${serverName} | ${isHackable ? COLORS.cyan : COLORS.yellow}hacking level: ${hackableStr}${COLORS.reset} | ${isReady ? COLORS.cyan : COLORS.yellow}target ready: ${readyStr}${COLORS.reset} | ${timeToWeaken} | ${curMoney} / ${money}`
         )
-
-        // 10 hours 60 minutes 60 seconds
     }
 }

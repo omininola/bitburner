@@ -1,21 +1,13 @@
 import { NS } from '@ns'
-import { SCRIPTS } from './const'
 import { Method } from '/types/types'
 
-export function getServers(ns: NS) {
-    const seen = new Set(['home'])
-    const queue = ['home']
-    while (queue.length) {
-        const host = queue.shift()
-        for (const n of ns.scan(host)) {
-            if (!seen.has(n)) {
-                seen.add(n)
-                queue.push(n)
-            }
-        }
-    }
-
-    return seen
+export const TIME_WINDOW = 50 // time in ms
+export const SCRIPTS = {
+    hack: 'batch/hack.js',
+    grow: 'batch/grow.js',
+    weaken: 'batch/weaken.js',
+    share: 'batch/share.js',
+    controller: 'batch/controller.js',
 }
 
 export function exec(ns: NS, target: string, server: string, method: Method, threads: number, delay: number) {

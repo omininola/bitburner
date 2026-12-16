@@ -20,6 +20,6 @@ export async function main(ns: NS) {
             if (coreCost <= moneyAvailable) ns.hacknet.upgradeCore(i)
         }
 
-        await ns.sleep(1000)
+        await ns.sleep(100)
     }
 }

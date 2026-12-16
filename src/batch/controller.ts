@@ -1,26 +1,18 @@
 import { NS } from '@ns'
-import { getServers, exec } from 'lib/main'
-import { calcFreeRam, calcDelay, calcRamUsage, calcThreads } from './lib/calc'
-import { COLORS } from './lib/colors'
-import { TIME_WINDOW } from './lib/const'
-import { root } from './lib/root'
-import { checkTarget } from './lib/setup'
-import { wrapper, WrapperType } from './lib/wrapper'
-import { Delay, Threads } from './types/types'
+import { exec, TIME_WINDOW } from 'lib/main'
+import { calcFreeRam, calcDelay, calcRamUsage, calcThreads } from '../lib/calc'
+import { COLORS } from '../lib/colors'
+import { checkTarget } from '../lib/setup'
+import { wrapper, WrapperType } from '../lib/wrapper'
+import { getRooted } from '../starter'
+import { Delay, Threads } from '../types/types'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 
-    const rooted = new Set<string>()
-    const servers = getServers(ns)
-
-    // root every server
-    root(ns, servers, rooted)
-    ns.print(wrapper(`rooting initial servers (${servers.size})`, WrapperType.INFO))
-
     // find a target
     const target = getTarget(ns)
-    await ns.sleep(await checkTarget(ns, target, rooted))
+    await ns.sleep(await checkTarget(ns, target))
     ns.print(wrapper(`done setting up target (${target})`, WrapperType.INFO))
 
     ns.atExit(() => {
@@ -32,25 +24,15 @@ export async function main(ns: NS) {
 
     ns.print(wrapper(`starting batches [${ns.format.time(ns.getWeakenTime(target) + TIME_WINDOW * 2)}]`, WrapperType.INFO))
     while (true) {
-        const servers = getServers(ns)
-        let unrooted = new Set<string>()
-        for (const server of servers.values()) {
-            if (!rooted.has(server)) unrooted.add(server)
-        }
-
-        if (unrooted.size > 0) root(ns, unrooted, rooted)
-        if (rooted.size == 0) {
-            ns.print(wrapper(`no servers available`, WrapperType.WARN))
-            break
-        }
-
         const threads = calcThreads(ns, target, hackPercent)
         if (threads.hack == -1) {
-            await ns.sleep(await checkTarget(ns, target, rooted))
+            await ns.sleep(await checkTarget(ns, target))
             continue
         }
 
         const ramUsage = calcRamUsage(ns, threads)
+
+        const rooted = getRooted()
 
         let rootedTried = 0
         let batchesSent = 0

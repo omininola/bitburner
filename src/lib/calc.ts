@@ -1,6 +1,5 @@
 import { NS } from '@ns'
-import { COLORS } from './colors'
-import { SCRIPTS, TIME_WINDOW } from './const'
+import { SCRIPTS, TIME_WINDOW } from './main'
 import { Delay, RamUsage, Threads } from '/types/types'
 
 export function calcFreeRam(ns: NS, server: string) {

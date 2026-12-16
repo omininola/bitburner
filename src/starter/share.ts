@@ -1,12 +1,12 @@
 import { NS } from '@ns'
-import { calcFreeRam } from './lib/calc'
-import { COLORS } from './lib/colors'
-import { SCRIPTS } from './lib/const'
-import { getServers } from './lib/main'
-import { clamp } from './lib/math'
+import { calcFreeRam } from '../lib/calc'
+import { clamp } from '../lib/math'
+import { getServers } from '../starter'
+import { SCRIPTS } from '/lib/main'
+import { wrapper, WrapperType } from '/lib/wrapper'
 
 export async function main(ns: NS) {
-    const servers = getServers(ns)
+    const servers = getServers()
 
     const flags = ns.flags([['r', 0.8]])
 
@@ -14,7 +14,7 @@ export async function main(ns: NS) {
     const max = 1.0
     const ratio = clamp(flags['r'], min, max)
 
-    ns.tprint(`${COLORS.cyan}[INFO] started sharing RAM with ${ratio} ratio${COLORS.reset}`)
+    ns.tprint(wrapper(`started sharing RAM with ${ratio} ratio`, WrapperType.INFO))
     while (true) {
         for (const server of servers) {
             if (ns.scriptRunning(SCRIPTS.share, server)) continue

@@ -1,8 +1,8 @@
 import { NS } from '@ns'
-import { getServers } from './lib/main'
+import { getServers } from './starter'
 
 export async function main(ns: NS) {
-    const servers = getServers(ns)
+    const servers = getServers()
 
     for (const s of servers) {
         const ls = ns.ls(s, '.lit')

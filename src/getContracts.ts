@@ -1,5 +1,5 @@
 import { NS } from '@ns'
-import { getContracts } from './solver'
+import { getContracts } from './starter/solver'
 
 export async function main(ns: NS) {
     const contracts = getContracts(ns)

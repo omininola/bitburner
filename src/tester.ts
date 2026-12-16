@@ -2,7 +2,7 @@ import { CodingContractName, NS } from '@ns'
 import { COLORS } from './lib/colors'
 import { clamp } from './lib/math'
 import { wrapper, WrapperType } from './lib/wrapper'
-import { TYPE_MAP } from './solver'
+import { TYPE_MAP } from './starter/solver'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')

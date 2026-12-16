@@ -1,15 +1,15 @@
 import { NS } from '@ns'
-import { exec, isTargetReady } from './main'
-import { SCRIPTS } from './const'
+import { exec, isTargetReady, SCRIPTS } from './main'
 import { SetupMethod, SetupThreads } from '/types/types'
 import { calcFreeRam } from './calc'
+import { getRooted } from '/starter'
 
-export async function checkTarget(ns: NS, target: string, rooted: Set<string>) {
-    if (!isTargetReady(ns, target)) return await setupTarget(ns, target, rooted)
+export async function checkTarget(ns: NS, target: string) {
+    if (!isTargetReady(ns, target)) return await setupTarget(ns, target)
     return 0
 }
 
-async function setupTarget(ns: NS, target: string, rooted: Set<string>) {
+async function setupTarget(ns: NS, target: string) {
     const threads = calcThreadsForSetup(ns, target)
 
     const growRam = ns.getScriptRam(SCRIPTS.grow)
@@ -20,23 +20,17 @@ async function setupTarget(ns: NS, target: string, rooted: Set<string>) {
 
     ns.print(`[INFO] setting up target (${target}) [${ns.format.time(weakenTime)}]`)
 
-    await execThreads(ns, target, threads.grow, growRam, 'grow', growTime, rooted)
-    await execThreads(ns, target, threads.weaken, weakenRam, 'weaken', weakenTime, rooted)
+    await execThreads(ns, target, threads.grow, growRam, 'grow', growTime)
+    await execThreads(ns, target, threads.weaken, weakenRam, 'weaken', weakenTime)
 
     return ns.getWeakenTime(target)
 }
 
-async function execThreads(
-    ns: NS,
-    target: string,
-    threads: number,
-    scriptRam: number,
-    method: SetupMethod,
-    sleepTime: number,
-    rooted: Set<string>
-) {
+async function execThreads(ns: NS, target: string, threads: number, scriptRam: number, method: SetupMethod, sleepTime: number) {
+    const rooted = getRooted()
     let rootedTried = 0
     let currThreads = threads
+
     while (currThreads > 0) {
         for (const server of rooted) {
             rootedTried++

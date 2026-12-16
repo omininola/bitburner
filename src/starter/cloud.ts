@@ -1,4 +1,5 @@
 import { NS } from '@ns'
+import { addServer } from '/starter'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
@@ -11,11 +12,6 @@ export async function main(ns: NS) {
     const height = 100
     ns.ui.resizeTail(width, height)
     ns.ui.moveTail(windowSize[0] - width - margin, windowSize[1] - height - margin - 400 - margin)
-
-    ns.atExit(() => {
-        ns.toast('every cloud server is maxxed out!', 'info')
-        ns.ui.closeTail()
-    })
 
     const minRam = 16
     const purchaseCost = ns.cloud.getServerCost(minRam)
@@ -43,6 +39,7 @@ export async function main(ns: NS) {
                 const server = ns.cloud.purchaseServer(name, minRam)
 
                 ns.print(`[BOUGHT] ${server} [${ns.format.ram(minRam)}] with ${ns.format.money(purchaseCost)}`)
+                addServer(server)
             }
         }
 
@@ -63,4 +60,7 @@ export async function main(ns: NS) {
 
         await ns.sleep(100)
     }
+
+    ns.toast('every cloud server is maxxed out!', 'info')
+    ns.ui.closeTail()
 }

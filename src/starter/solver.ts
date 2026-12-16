@@ -1,8 +1,8 @@
 import { CodingContractName, NS } from '@ns'
-import { dfs } from './lib/algorithm'
-import { COLORS } from './lib/colors'
-import { getServers } from './lib/main'
-import { factorial, isPrime } from './lib/math'
+import { dfs } from '../lib/algorithm'
+import { COLORS } from '../lib/colors'
+import { factorial, isPrime } from '../lib/math'
+import { getServers } from '../starter'
 
 export const TYPE_MAP = new Map<CodingContractName, Function | undefined>([
     ['Find Largest Prime Factor', (data: any) => findLargestPrimeFactor(data)],
@@ -91,7 +91,7 @@ export async function main(ns: NS) {
 }
 
 export function getContracts(ns: NS) {
-    const servers = getServers(ns)
+    const servers = getServers()
     const contracts = new Map<string, string[]>()
     for (const s of servers) {
         const ls = ns.ls(s, '.cct')
