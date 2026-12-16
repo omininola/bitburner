@@ -1,5 +1,5 @@
 import { NS } from '@ns'
-import { addServer } from '/starter'
+import { addRooted, addServer } from '/starter'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
@@ -39,7 +39,9 @@ export async function main(ns: NS) {
                 const server = ns.cloud.purchaseServer(name, minRam)
 
                 ns.print(`[BOUGHT] ${server} [${ns.format.ram(minRam)}] with ${ns.format.money(purchaseCost)}`)
+
                 addServer(server)
+                addRooted(server)
             }
         }
 
