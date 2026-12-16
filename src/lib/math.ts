@@ -10,3 +10,11 @@ export function factorial(n: number): number {
     if (n == 1) return 1
     return n * factorial(n - 1)
 }
+
+export function calcPrimes(n: number) {
+    const primes: number[] = []
+    for (let i = 2; i <= n; i++) {
+        if (isPrime(n, primes)) primes.push(i)
+    }
+    return primes
+}
