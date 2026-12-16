@@ -3,6 +3,15 @@ import { NS } from '@ns'
 export async function main(ns: NS) {
     ns.disableLog('ALL')
     ns.ui.openTail()
+
+    const windowSize = ns.ui.windowSize()
+
+    const margin = 10
+    const width = 1000
+    const height = 100
+    ns.ui.resizeTail(width, height)
+    ns.ui.moveTail(windowSize[0] - width - margin, windowSize[1] - height - margin - 400 - margin)
+
     ns.atExit(() => {
         ns.toast('every cloud server is maxxed out!', 'info')
         ns.ui.closeTail()

@@ -12,7 +12,7 @@ export const TYPE_MAP = new Map<CodingContractName, Function | undefined>([
     ['Spiralize Matrix', undefined],
     ['Array Jumping Game', (data: any) => arrayJumpingGameI(data)],
     ['Array Jumping Game II', (data: any) => arrayJumpingGameII(data)],
-    ['Merge Overlapping Intervals', (data: any) => mergeOverlappingIntervals(data)],
+    ['Merge Overlapping Intervals', undefined],
     ['Generate IP Addresses', undefined],
     ['Algorithmic Stock Trader I', (data: any) => algorithmicStockTraderI(data)],
     ['Algorithmic Stock Trader II', undefined],
@@ -45,7 +45,7 @@ export async function main(ns: NS) {
 
     const margin = 10
     const width = 1000
-    const height = 500
+    const height = 400
     ns.ui.resizeTail(width, height)
     ns.ui.moveTail(windowSize[0] - width - margin, windowSize[1] - height - margin)
 
@@ -322,11 +322,6 @@ function encriptionII(data: any) {
 //  How many different distinct ways can the number 18 be written as a sum of at least two positive integers?
 function totalWaysToSumI(data: any) {
     const input = data as number
-
-    let control = 1
-
-    let pointerA = 1
-    let pointerB = 1
 }
 
 // [07:18:29] [WARN] function for 'Total Ways to Sum II' not implemented yet
@@ -355,6 +350,4 @@ function mergeOverlappingIntervals(data: any) {
     // find overlapping arrays
 
     // merge them
-
-    return undefined
 }
