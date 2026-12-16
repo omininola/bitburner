@@ -1,4 +1,5 @@
 import { NS } from '@ns'
+import { wrapper, WrapperType } from './lib/wrapper'
 
 export async function main(ns: NS) {
     if (!ns.fileExists('AutoLink.exe', 'home')) {
@@ -6,7 +7,19 @@ export async function main(ns: NS) {
         ns.exit()
     }
 
-    const flags = ns.flags([['h', false]])
+    const flags = ns.flags([
+        ['h', false],
+        ['a', false],
+    ])
+
+    if (flags['h']) {
+        ns.tprint(wrapper(`${ns.getScriptName()} print servers link`, WrapperType.INFO))
+        ns.tprint(wrapper(`by default it only shows faction servers`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-h] show this message`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-a] lists all servers`, WrapperType.INFO))
+        return
+    }
+
     const hackServers = ['CSEC', 'avmnite-02h', 'I.I.I.I', 'run4theh111z', 'The-Cave']
 
     const seen = new Set<string>()
@@ -15,7 +28,7 @@ export async function main(ns: NS) {
     const sorted = new Map([...servers.entries()].sort())
 
     for (const [server, path] of sorted) {
-        if (flags['h'] && !hackServers.includes(server)) continue
+        if (!flags['a'] && !hackServers.includes(server)) continue
         ns.tprintRaw(ns.ui.createConnectLink(['home', ...path], server))
     }
 }

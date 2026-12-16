@@ -1,13 +1,25 @@
 import { CodingContractName, NS } from '@ns'
 import { COLORS } from './lib/colors'
 import { clamp } from './lib/math'
+import { wrapper, WrapperType } from './lib/wrapper'
 import { TYPE_MAP } from './solver'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
-    ns.ui.openTail()
 
-    const flags = ns.flags([['d', 10]])
+    const flags = ns.flags([
+        ['h', false],
+        ['d', 10],
+    ])
+
+    if (flags['h']) {
+        ns.tprint(wrapper(`${ns.getScriptName()} creates dummy contracts and test solver algorithm against them`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-h] show this message`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-d] change number of dummies (default is 10)`, WrapperType.INFO))
+        return
+    }
+
+    ns.ui.openTail()
 
     const min = 1
     const max = 100
