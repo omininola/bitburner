@@ -1,7 +1,7 @@
 import { CodingContractName, NS } from '@ns'
 import { dfs, viegenere } from '/lib/algorithm'
-import { COLORS } from '/lib/colors'
 import { factorial, isPrime } from '/lib/math'
+import { wrapper, WrapperType } from '/lib/wrapper'
 import { getServers } from '/starter'
 
 export const TYPE_MAP = new Map<CodingContractName, Function | undefined>([
@@ -53,9 +53,7 @@ export async function main(ns: NS) {
 
                 const func = TYPE_MAP.get(type)
                 if (!func) {
-                    ns.print(
-                        `${COLORS.yellow}[WARN] function for '${type}' not implemented yet${COLORS.reset}\n${ns.codingcontract.getDescription(contract, server)}\n\n`
-                    )
+                    ns.print(wrapper(`function for '${type}' not implemented yet`, WrapperType.WARN))
                     notImplemented.add(contract)
                     continue
                 }
@@ -65,7 +63,7 @@ export async function main(ns: NS) {
                 success = ns.codingcontract.attempt(answer, contract, server)
 
                 if (success == '') {
-                    ns.print(`${COLORS.red}[ERROR] ${contract} at ${server} failed (${answer})${COLORS.reset}`)
+                    ns.print(wrapper(`${contract} at ${server} failed (${answer})`, WrapperType.ERROR))
                     ns.toast(`${contract} at ${server} failed (${answer})`, 'error')
                     failed.add(contract)
                     continue
