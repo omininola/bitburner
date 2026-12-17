@@ -38,8 +38,8 @@ export async function main(ns: NS) {
 
     const files = ns.ls('home', 'starter/')
     for (const file of files) {
-        if (!flags['s'] && file == 'share.js') continue
-        if (!flags['k'] && file == 'hacknet.js') continue
+        if (!flags['s'] && file == 'starter/share.js') continue
+        if (!flags['k'] && file == 'starter/hacknet.js') continue
 
         const pid = ns.exec(file, 'home')
         if (pid == 0) throw new Error(`could not initiate ${file}`)
