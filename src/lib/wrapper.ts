@@ -1,4 +1,4 @@
-import { COLORS } from './colors'
+import { COLORS } from '/lib/colors'
 
 export enum WrapperType {
     INFO,

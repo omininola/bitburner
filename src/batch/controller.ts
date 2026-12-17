@@ -1,10 +1,10 @@
 import { NS } from '@ns'
-import { calcFreeRam, calcDelay, calcRamUsage, calcThreads } from '../lib/calc'
-import { checkTarget } from '../lib/setup'
-import { wrapper, WrapperType } from '../lib/wrapper'
-import { getRooted } from '../starter'
-import { Delay, Threads } from '../types/types'
+import { calcDelay, calcFreeRam, calcRamUsage, calcThreads } from '/lib/calc'
 import { exec, TIME_WINDOW } from '/lib/main'
+import { checkTarget } from '/lib/setup'
+import { wrapper, WrapperType } from '/lib/wrapper'
+import { getRooted } from '/starter'
+import { Delay, Threads } from '/types/types'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')

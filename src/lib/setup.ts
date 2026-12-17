@@ -1,8 +1,9 @@
 import { NS } from '@ns'
-import { exec, isTargetReady, SCRIPTS } from './main'
-import { SetupMethod, SetupThreads } from '/types/types'
 import { calcFreeRam } from './calc'
+import { exec, isTargetReady, SCRIPTS } from './main'
+import { wrapper, WrapperType } from '/lib/wrapper'
 import { getRooted } from '/starter'
+import { SetupMethod, SetupThreads } from '/types/types'
 
 export async function checkTarget(ns: NS, target: string) {
     if (!isTargetReady(ns, target)) return await setupTarget(ns, target)
@@ -18,7 +19,7 @@ async function setupTarget(ns: NS, target: string) {
     const growTime = ns.getGrowTime(target)
     const weakenTime = ns.getWeakenTime(target)
 
-    ns.print(`[INFO] setting up target (${target}) [${ns.format.time(weakenTime)}]`)
+    ns.print(wrapper(`setting up target (${target}) [${ns.format.time(weakenTime)}]`, WrapperType.INFO))
 
     await execThreads(ns, target, threads.grow, growRam, 'grow', growTime)
     await execThreads(ns, target, threads.weaken, weakenRam, 'weaken', weakenTime)
