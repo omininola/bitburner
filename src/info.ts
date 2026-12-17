@@ -6,7 +6,7 @@ import { calcHackPercent, getTarget } from './batch/controller'
 
 export async function main(ns: NS) {
     const target = getTarget(ns)
-    const hackPercent = calcHackPercent(ns, target)
+    const hackPercent = calcHackPercent(ns)
     const threads = calcThreads(ns, target, hackPercent)
 
     const setupThreads = calcThreadsForSetup(ns, target)

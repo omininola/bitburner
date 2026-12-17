@@ -1,11 +1,10 @@
 import { NS } from '@ns'
-import { exec, TIME_WINDOW } from 'lib/main'
 import { calcFreeRam, calcDelay, calcRamUsage, calcThreads } from '../lib/calc'
-import { COLORS } from '../lib/colors'
 import { checkTarget } from '../lib/setup'
 import { wrapper, WrapperType } from '../lib/wrapper'
 import { getRooted } from '../starter'
 import { Delay, Threads } from '../types/types'
+import { exec, TIME_WINDOW } from '/lib/main'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
@@ -20,7 +19,7 @@ export async function main(ns: NS) {
     })
 
     // find the best percentage to steal from target
-    let hackPercent = calcHackPercent(ns, target)
+    let hackPercent = calcHackPercent(ns)
 
     ns.print(wrapper(`starting batches [${ns.format.time(ns.getWeakenTime(target) + TIME_WINDOW * 2)}]`, WrapperType.INFO))
     while (true) {
@@ -42,7 +41,8 @@ export async function main(ns: NS) {
             if (freeRam < ramUsage.total) {
                 rootedTried++
                 if (rootedTried >= rooted.size) {
-                    await ns.sleep(ns.getWeakenTime(target) - batchesSent * TIME_WINDOW * 4)
+                    const waitTime = ns.getWeakenTime(target) - batchesSent * (TIME_WINDOW * 5) + TIME_WINDOW
+                    await ns.sleep(waitTime)
                     rootedTried = 0
                 }
                 continue
@@ -66,7 +66,7 @@ function execBatch(ns: NS, target: string, server: string, threads: Threads, del
     const weakenGrowPid = exec(ns, target, server, 'weaken', threads['weakenGrow'], delay['weakenGrow'])
 
     if (hackPid == 0 || weakenHackPid == 0 || growPid == 0 || weakenGrowPid == 0)
-        ns.tprint(`${COLORS.yellow}[WARN] unable to send batch (${target})${COLORS.reset}`)
+        ns.tprint(wrapper(`unable to run batch (${target}) on ${server}`, WrapperType.WARN))
 }
 
 export function getTarget(ns: NS) {
@@ -74,7 +74,7 @@ export function getTarget(ns: NS) {
     return target
 }
 
-export function calcHackPercent(ns: NS, target: string) {
+export function calcHackPercent(ns: NS) {
     const percent = ns.args[1] ? Number(ns.args[1]) : 20
     return percent / 100
 }
