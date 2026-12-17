@@ -69,7 +69,7 @@ function execBatch(ns: NS, target: string, server: string, threads: Threads, del
         ns.tprint(wrapper(`unable to run batch (${target}) on ${server}`, WrapperType.WARN))
 }
 
-export function getTarget(ns: NS) {
+function getTarget(ns: NS) {
     const target = ns.args[0] ? ns.args[0].toString() : 'n00dles'
     return target
 }
