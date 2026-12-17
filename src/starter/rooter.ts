@@ -1,8 +1,11 @@
 import { NS } from '@ns'
 import { addRooted, getUnrooted } from '../starter'
 import { SCRIPTS } from '/lib/main'
+import { wrapper, WrapperType } from '/lib/wrapper'
 
 export async function main(ns: NS) {
+    ns.disableLog('ALL')
+
     let unrooted = getUnrooted()
     while (unrooted.size > 0) {
         for (const s of unrooted) {
@@ -11,6 +14,7 @@ export async function main(ns: NS) {
                 ns.nuke(s)
                 ns.scp(Object.values(SCRIPTS), s, 'home')
                 addRooted(s)
+                ns.print(wrapper(`${s} got rooted`, WrapperType.INFO))
                 unrooted.delete(s)
             }
         }
