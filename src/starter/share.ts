@@ -14,6 +14,13 @@ export async function main(ns: NS) {
     const max = 1.0
     const ratio = clamp(flags['r'], min, max)
 
+    if (flags['h']) {
+        ns.tprint(wrapper(`${ns.getScriptName()} shares RAM with factions`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-h] show this message`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-r] set the free RAM ratio, default to 0.8`, WrapperType.INFO))
+        return
+    }
+
     ns.tprint(wrapper(`started sharing RAM with ${ratio} ratio`, WrapperType.INFO))
     while (true) {
         for (const server of servers) {
