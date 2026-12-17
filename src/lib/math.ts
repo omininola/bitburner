@@ -1,4 +1,4 @@
-export function isPrime(n: number, primes: number[]) {
+export function isPrime(n: number, primes: number[] | Set<number>) {
     for (const p of primes) {
         if (p * p > n) break
         if (n % p == 0) return false
@@ -12,9 +12,9 @@ export function factorial(n: number): number {
 }
 
 export function calcPrimes(n: number) {
-    const primes: number[] = []
+    const primes = new Set<number>()
     for (let i = 2; i <= n; i++) {
-        if (isPrime(n, primes)) primes.push(i)
+        if (isPrime(i, primes)) primes.add(i)
     }
     return primes
 }
