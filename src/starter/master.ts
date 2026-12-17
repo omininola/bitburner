@@ -17,9 +17,11 @@ export async function main(ns: NS) {
 
             if (level < requiredLevel) continue
 
-            ns.print(`[${target}] deployed [${ns.format.time(ns.getWeakenTime(target) * 2)}]`)
-            ns.exec(SCRIPTS.controller, 'home', undefined, target, 20)
-            attacked.add(target)
+            const pid = ns.exec(SCRIPTS.controller, 'home', undefined, target, 20)
+            if (pid) {
+                ns.print(`[${target}] deployed [${ns.format.time(ns.getWeakenTime(target) * 2)}]`)
+                attacked.add(target)
+            }
         }
 
         await ns.sleep(100)
