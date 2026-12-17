@@ -5,7 +5,6 @@ import { Delay, RamUsage, Threads } from '/types/types'
 export function calcFreeRam(ns: NS, server: string) {
     const max = ns.getServerMaxRam(server)
     const used = ns.getServerUsedRam(server)
-    if (server == 'home') return max - used - 40
     return max - used
 }
 
