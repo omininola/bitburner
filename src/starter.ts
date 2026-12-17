@@ -1,5 +1,6 @@
 import { NS } from '@ns'
 import { SCRIPTS } from '/lib/main'
+import { wrapper, WrapperType } from '/lib/wrapper'
 
 const SERVERS = new Set<string>()
 const ROOTED = new Set<string>()
@@ -21,8 +22,25 @@ export async function main(ns: NS) {
         ns.scp(Object.values(SCRIPTS), s, 'home')
     }
 
+    const flags = ns.flags([
+        ['h', false],
+        ['s', false],
+        ['k', false],
+    ])
+
+    if (flags['h']) {
+        ns.tprint(wrapper(`${ns.getScriptName()} starts every script at /starter`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-h] show this message`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-s] enables share`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-k] enables hacknet`, WrapperType.INFO))
+        return
+    }
+
     const files = ns.ls('home', 'starter/')
     for (const file of files) {
+        if (!flags['s'] && file == 'share.js') continue
+        if (!flags['k'] && file == 'hacknet.js') continue
+
         const pid = ns.exec(file, 'home')
         if (pid == 0) throw new Error(`could not initiate ${file}`)
     }
