@@ -33,7 +33,10 @@ export async function main(ns: NS) {
         for (const server of rooted) {
             const freeRam = calcFreeRam(ns, server)
 
-            if (ramUsage.total > freeRam) tries++
+            if (ramUsage.total > freeRam) {
+                tries++
+                continue
+            }
 
             if (tries >= rooted.size) {
                 const waitTime = ns.getWeakenTime(target) - batches * (TIME_WINDOW * 5) + TIME_WINDOW
@@ -61,8 +64,13 @@ function execBatch(ns: NS, target: string, server: string, threads: Threads, del
     const growPid = exec(ns, target, server, 'grow', threads['grow'], delay['grow'])
     const weakenGrowPid = exec(ns, target, server, 'weaken', threads['weakenGrow'], delay['weakenGrow'])
 
-    if (hackPid == 0 || weakenHackPid == 0 || growPid == 0 || weakenGrowPid == 0)
+    if (hackPid == 0 || weakenHackPid == 0 || growPid == 0 || weakenGrowPid == 0) {
         ns.tprint(wrapper(`unable to run batch (${target}) on ${server}`, WrapperType.WARN))
+        ns.tprint(wrapper(`hack threads ${threads.hack} pid ${hackPid}`, WrapperType.WARN))
+        ns.tprint(wrapper(`weaken hack threads ${threads.weakenHack} pid ${weakenHackPid}`, WrapperType.WARN))
+        ns.tprint(wrapper(`grow threads ${threads.grow} pid ${growPid}`, WrapperType.WARN))
+        ns.tprint(wrapper(`weaken grow threads ${threads.weakenGrow} pid ${weakenGrowPid}`, WrapperType.WARN))
+    }
 }
 
 function getTarget(ns: NS) {
