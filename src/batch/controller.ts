@@ -9,7 +9,6 @@ import { exec, TIME_WINDOW } from '/lib/main'
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 
-    // find a target
     const target = getTarget(ns)
     await ns.sleep(await checkTarget(ns, target))
     ns.print(wrapper(`done setting up target (${target})`, WrapperType.INFO))
@@ -18,43 +17,40 @@ export async function main(ns: NS) {
         ns.tprint(wrapper(`finished hacking ${target}`, WrapperType.WARN))
     })
 
-    // find the best percentage to steal from target
     let hackPercent = calcHackPercent(ns)
-
+    let tries = 0
+    let batches = 0
     ns.print(wrapper(`starting batches [${ns.format.time(ns.getWeakenTime(target) + TIME_WINDOW * 2)}]`, WrapperType.INFO))
     while (true) {
-        const threads = calcThreads(ns, target, hackPercent)
-        if (threads.hack == -1) {
+        let threads = calcThreads(ns, target, hackPercent)
+        while (threads.hack == -1) {
             await ns.sleep(await checkTarget(ns, target))
-            continue
+            threads = calcThreads(ns, target, hackPercent)
         }
 
         const ramUsage = calcRamUsage(ns, threads)
-
         const rooted = getRooted()
-
-        let rootedTried = 0
-        let batchesSent = 0
         for (const server of rooted) {
             const freeRam = calcFreeRam(ns, server)
 
-            if (freeRam < ramUsage.total) {
-                rootedTried++
-                if (rootedTried >= rooted.size) {
-                    const waitTime = ns.getWeakenTime(target) - batchesSent * (TIME_WINDOW * 5) + TIME_WINDOW
-                    await ns.sleep(waitTime)
-                    rootedTried = 0
-                }
-                continue
+            if (ramUsage.total > freeRam) tries++
+
+            if (tries >= rooted.size) {
+                const waitTime = ns.getWeakenTime(target) - batches * (TIME_WINDOW * 5) + TIME_WINDOW
+                await ns.sleep(waitTime)
+                tries = 0
+                break
             }
 
             const delay = calcDelay(ns, target)
             execBatch(ns, target, server, threads, delay)
 
-            batchesSent++
+            batches++
             await ns.sleep(TIME_WINDOW * 4)
         }
 
+        tries = 0
+        batches = 0
         await ns.sleep(TIME_WINDOW)
     }
 }
