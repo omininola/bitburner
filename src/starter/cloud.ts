@@ -1,4 +1,5 @@
 import { NS } from '@ns'
+import { SCRIPTS } from '/lib/main'
 import { addRooted, addServer } from '/starter'
 
 export async function main(ns: NS) {
@@ -42,6 +43,8 @@ export async function main(ns: NS) {
 
                 addServer(server)
                 addRooted(server)
+
+                ns.scp(Object.values(SCRIPTS), server, 'home')
             }
         }
 
