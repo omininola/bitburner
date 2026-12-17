@@ -1,8 +1,8 @@
 import { NS } from '@ns'
-import { calcThreads } from './lib/calc'
-import { isTargetReady } from './lib/main'
-import { calcThreadsForSetup } from './lib/setup'
-import { calcHackPercent, getTarget } from './batch/controller'
+import { calcHackPercent, getTarget } from '/batch/controller'
+import { calcThreads } from '/lib/calc'
+import { isTargetReady } from '/lib/main'
+import { calcThreadsForSetup } from '/lib/setup'
 
 export async function main(ns: NS) {
     const target = getTarget(ns)

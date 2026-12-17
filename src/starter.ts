@@ -1,5 +1,5 @@
 import { NS } from '@ns'
-import { SCRIPTS } from './lib/main'
+import { SCRIPTS } from '/lib/main'
 
 const SERVERS = new Set<string>()
 const ROOTED = new Set<string>()

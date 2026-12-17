@@ -1,5 +1,5 @@
 import { NS } from '@ns'
-import { getServers } from './starter'
+import { getServers } from '/starter'
 
 export async function main(ns: NS) {
     const servers = getServers()

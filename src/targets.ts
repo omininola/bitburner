@@ -1,7 +1,7 @@
 import { NS } from '@ns'
-import { COLORS } from './lib/colors'
-import { isTargetReady } from './lib/main'
-import { getServers } from './starter'
+import { COLORS } from '/lib/colors'
+import { isTargetReady } from '/lib/main'
+import { getServers } from '/starter'
 
 // FIX: the entire code what the hell did i do here?
 export async function main(ns: NS) {

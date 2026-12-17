@@ -1,5 +1,5 @@
 import { NS } from '@ns'
-import { wrapper, WrapperType } from './lib/wrapper'
+import { wrapper, WrapperType } from '/lib/wrapper'
 
 export async function main(ns: NS) {
     if (!ns.fileExists('AutoLink.exe', 'home')) {

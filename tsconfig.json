@@ -8,14 +8,13 @@
         "noImplicitReturns": true,
         "noImplicitThis": true,
         "esModuleInterop": true,
-        "inlineSourceMap": false,
-        "inlineSources": false,
+        "inlineSourceMap": true,
+        "inlineSources": true,
         "strict": true,
         "rootDir": "src/",
         "outDir": "dist/",
         "baseUrl": "src/",
         "allowJs": true,
-        "removeComments": true,
         "jsx": "react",
         "paths": { "/*": ["*"], "@ns": ["../NetscriptDefinitions.d.ts"], "@react": ["lib/react.ts"] }
     }

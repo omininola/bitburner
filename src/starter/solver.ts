@@ -1,8 +1,8 @@
 import { CodingContractName, NS } from '@ns'
-import { dfs, viegenere } from '../lib/algorithm'
-import { COLORS } from '../lib/colors'
-import { factorial, isPrime } from '../lib/math'
-import { getServers } from '../starter'
+import { dfs, viegenere } from '/lib/algorithm'
+import { COLORS } from '/lib/colors'
+import { factorial, isPrime } from '/lib/math'
+import { getServers } from '/starter'
 
 export const TYPE_MAP = new Map<CodingContractName, Function | undefined>([
     ['Find Largest Prime Factor', (data: any) => findLargestPrimeFactor(data)],
