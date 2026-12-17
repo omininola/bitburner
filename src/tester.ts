@@ -23,12 +23,12 @@ export async function main(ns: NS) {
 
     const min = 1
     const max = 100
-    const dummies = clamp(flags['r'], min, max)
+    const dummies = clamp(flags['d'], min, max)
 
-    ns.tprint(`${COLORS.cyan}[INFO] testing every implemented solver with ${dummies} dummies${COLORS.reset}`)
+    ns.tprint(wrapper(`testing every implemented solver with ${dummies} dummies`, WrapperType.INFO))
     for (const [type, func] of TYPE_MAP) {
         if (!func) {
-            ns.print(`${COLORS.yellow}[WARN] [${type}] not implemented yet`)
+            ns.print(wrapper(`[${type}] not implemented yet`, WrapperType.WARN))
             continue
         }
 
@@ -37,8 +37,7 @@ export async function main(ns: NS) {
         for (let i = 0; i < dummies; i++) {
             const c = ns.codingcontract.createDummyContract(type as CodingContractName, 'home')
             if (!c) {
-                ns.print(`${COLORS.yellow}[WARN] could not create contract for [${type}]`)
-
+                ns.print(wrapper(`could not create contract for [${type}]`, WrapperType.WARN))
                 continue
             }
 
@@ -48,7 +47,10 @@ export async function main(ns: NS) {
 
             if (success == '') {
                 ns.print(
-                    `${COLORS.red}[ERROR] [${type}] ${c} failed: ${COLORS.yellow}ANSW: (${answer})${COLORS.red} | ${COLORS.cyan}DATA: ${data}${COLORS.reset}`
+                    wrapper(
+                        `[${type}] ${c} failed: ${COLORS.yellow}ANSW: (${answer})${COLORS.red} | ${COLORS.cyan}DATA: ${data}${COLORS.reset}`,
+                        WrapperType.ERROR
+                    )
                 )
                 ns.rm(c, 'home')
             } else {
@@ -57,7 +59,7 @@ export async function main(ns: NS) {
         }
 
         if (succeed == dummies) {
-            ns.print(`${COLORS.cyan}[INFO] [${type}] has passed all ${dummies} dummies`)
+            ns.print(wrapper(`[${type}] has passed all ${dummies} dummies`, WrapperType.INFO))
         }
     }
 }
