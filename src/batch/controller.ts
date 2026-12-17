@@ -36,7 +36,6 @@ export async function main(ns: NS) {
         let rootedTried = 0
         let batchesSent = 0
         for (const server of rooted) {
-            if (server == 'home') continue
             const freeRam = calcFreeRam(ns, server)
 
             if (freeRam < ramUsage.total) {

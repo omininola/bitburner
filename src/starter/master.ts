@@ -9,6 +9,7 @@ export async function main(ns: NS) {
     const targets = getTargets(ns)
     let attacked = new Set<string>()
     while (targets.size > attacked.size) {
+        ns.ui.setTailTitle(`[MASTER] ${attacked.size}/${targets.size}`)
         for (const target of targets) {
             if (attacked.has(target) || !getRooted().has(target)) continue
 
