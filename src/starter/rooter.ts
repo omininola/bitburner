@@ -1,10 +1,14 @@
 import { NS } from '@ns'
 import { SCRIPTS } from '/lib/main'
 import { wrapper, WrapperType } from '/lib/wrapper'
-import { addRooted, getUnrooted } from '/starter'
+import { addRooted, getRooted, getServers, getUnrooted } from '/starter'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
+
+    ns.atExit(() => {
+        ns.ui.setTailTitle(`[ROOTER] ${getRooted().size}/${getServers().size}`)
+    })
 
     let unrooted = getUnrooted()
     while (unrooted.size > 0) {
@@ -19,6 +23,7 @@ export async function main(ns: NS) {
             }
         }
 
+        ns.ui.setTailTitle(`[ROOTER] ${getRooted().size}/${getServers().size}`)
         await ns.sleep(100)
     }
 }

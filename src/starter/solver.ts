@@ -39,23 +39,15 @@ export const TYPE_MAP = new Map<CodingContractName, Function | undefined>([
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
-    ns.ui.openTail()
 
-    const windowSize = ns.ui.windowSize()
-
-    const margin = 10
-    const width = 1000
-    const height = 400
-    ns.ui.resizeTail(width, height)
-    ns.ui.moveTail(windowSize[0] - width - margin, windowSize[1] - height - margin)
-
+    const failed = new Set<string>()
+    const notImplemented = new Set<string>()
+    const solved = new Set<string>()
     while (true) {
         const contracts = getContracts(ns)
-        const failed = new Set<string>()
-
         for (let [server, list] of contracts) {
             for (const contract of list) {
-                if (failed.has(contract)) continue
+                if (failed.has(contract) || notImplemented.has(contract)) continue
                 const type = ns.codingcontract.getContractType(contract, server)
                 const data = ns.codingcontract.getData(contract, server)
 
@@ -64,28 +56,28 @@ export async function main(ns: NS) {
                     ns.print(
                         `${COLORS.yellow}[WARN] function for '${type}' not implemented yet${COLORS.reset}\n${ns.codingcontract.getDescription(contract, server)}\n\n`
                     )
-                    failed.add(contract)
+                    notImplemented.add(contract)
                     continue
                 }
 
                 const answer = func(data)
-
                 let success
                 success = ns.codingcontract.attempt(answer, contract, server)
 
                 if (success == '') {
                     ns.print(`${COLORS.red}[ERROR] ${contract} at ${server} failed (${answer})${COLORS.reset}`)
                     ns.toast(`${contract} at ${server} failed (${answer})`, 'error')
-
                     failed.add(contract)
                     continue
                 }
 
+                solved.add(contract)
                 ns.print(`[SUCCESS] ${contract} at ${server} succeed (${answer}): ${success}`)
                 ns.toast(`${contract} at ${server} succeed (${answer}): ${success}`, 'success')
             }
         }
 
+        ns.ui.setTailTitle(`[SOLVED] ${solved.size} | [FAILED] ${failed.size} | [NOT IMPLEMENTED] ${notImplemented.size}`)
         await ns.sleep(1000 * 60) // 1 minute
     }
 }

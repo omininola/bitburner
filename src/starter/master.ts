@@ -4,12 +4,14 @@ import { getRooted, getServers } from '/starter'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
-    ns.ui.openTail()
+
+    ns.atExit(() => {
+        ns.ui.setTailTitle(`[MASTER] ${attacked.size}/${targets.size}`)
+    })
 
     const targets = getTargets(ns)
     let attacked = new Set<string>()
     while (targets.size > attacked.size) {
-        ns.ui.setTailTitle(`[MASTER] ${attacked.size}/${targets.size}`)
         for (const target of targets) {
             if (attacked.has(target) || !getRooted().has(target)) continue
 
@@ -25,6 +27,7 @@ export async function main(ns: NS) {
             }
         }
 
+        ns.ui.setTailTitle(`[MASTER] ${attacked.size}/${targets.size}`)
         await ns.sleep(100)
     }
 }
