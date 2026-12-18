@@ -45,34 +45,32 @@ export async function main(ns: NS) {
     const solved = new Set<string>()
     while (true) {
         const contracts = getContracts(ns)
-        for (let [server, list] of contracts) {
-            for (const contract of list) {
-                if (failed.has(contract) || notImplemented.has(contract)) continue
-                const type = ns.codingcontract.getContractType(contract, server)
-                const data = ns.codingcontract.getData(contract, server)
+        for (let [contract, server] of contracts) {
+            if (failed.has(contract) || notImplemented.has(contract)) continue
+            const type = ns.codingcontract.getContractType(contract, server)
+            const data = ns.codingcontract.getData(contract, server)
 
-                const func = TYPE_MAP.get(type)
-                if (!func) {
-                    ns.print(wrapper(`function for '${type}' not implemented yet`, WrapperType.WARN))
-                    notImplemented.add(contract)
-                    continue
-                }
-
-                const answer = func(data)
-                let success
-                success = ns.codingcontract.attempt(answer, contract, server)
-
-                if (success == '') {
-                    ns.print(wrapper(`${contract} at ${server} failed (${answer})`, WrapperType.ERROR))
-                    ns.toast(`${contract} at ${server} failed (${answer})`, 'error')
-                    failed.add(contract)
-                    continue
-                }
-
-                solved.add(contract)
-                ns.print(`[SUCCESS] ${contract} at ${server} succeed (${answer}): ${success}`)
-                ns.toast(`${contract} at ${server} succeed (${answer}): ${success}`, 'success')
+            const func = TYPE_MAP.get(type)
+            if (!func) {
+                ns.print(wrapper(`${contract} at ${server} [${type}] not implemented yet`, WrapperType.WARN))
+                notImplemented.add(contract)
+                continue
             }
+
+            const answer = func(data)
+            let success
+            success = ns.codingcontract.attempt(answer, contract, server)
+
+            if (success == '') {
+                ns.print(wrapper(`${contract} at ${server} failed (${answer})`, WrapperType.ERROR))
+                ns.toast(`${contract} at ${server} failed (${answer})`, 'error')
+                failed.add(contract)
+                continue
+            }
+
+            solved.add(contract)
+            ns.print(`[SUCCESS] ${contract} at ${server} succeed (${answer}): ${success}`)
+            ns.toast(`${contract} at ${server} succeed (${answer}): ${success}`, 'success')
         }
 
         ns.ui.setTailTitle(`[SOLVED] ${solved.size} | [FAILED] ${failed.size} | [NOT IMPLEMENTED] ${notImplemented.size}`)
@@ -82,12 +80,14 @@ export async function main(ns: NS) {
 
 export function getContracts(ns: NS) {
     const servers = getServers()
-    const contracts = new Map<string, string[]>()
+    const contracts = new Map<string, string>()
     for (const s of servers) {
         const ls = ns.ls(s, '.cct')
         if (ls.length == 0) continue
 
-        contracts.set(s, ls)
+        for (const c of ls) {
+            contracts.set(c, s)
+        }
     }
 
     return contracts
