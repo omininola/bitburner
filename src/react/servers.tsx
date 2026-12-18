@@ -1,4 +1,3 @@
-import React from 'react/react'
 import { getServers } from '/starter'
 
 export function ServerList() {

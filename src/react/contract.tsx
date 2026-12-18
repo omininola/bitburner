@@ -1,8 +1,6 @@
 import { CodingContractObject } from '@ns'
-import React from 'react/react'
 
 export type ContractType = { name: string; server: string } & CodingContractObject
-
 export enum ContractAction {
     SUCCEED,
     FAILED,

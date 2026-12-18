@@ -16,6 +16,7 @@
         "baseUrl": "src/",
         "allowJs": true,
         "removeComments": true,
+        "allowUmdGlobalAccess": true,
         "jsx": "react",
         "paths": { "/*": ["*"], "@ns": ["../NetscriptDefinitions.d.ts"], "@react": ["lib/react.ts"] }
     }

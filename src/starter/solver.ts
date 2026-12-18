@@ -2,7 +2,6 @@ import { CodingContractName, NS } from '@ns'
 import { dfs, viegenere } from '/lib/algorithm'
 import { factorial, isPrime } from '/lib/math'
 import { Contract, ContractAction, ContractType } from '/react/contract'
-import React from '/react/react'
 import { getServers } from '/starter'
 
 export const FUNCTION_TABLE = new Map<CodingContractName, Function>([
