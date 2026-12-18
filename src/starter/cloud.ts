@@ -4,7 +4,6 @@ import { addRooted, addServer } from '/starter'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
-    ns.ui.openTail()
 
     const windowSize = ns.ui.windowSize()
 
