@@ -1,7 +1,7 @@
 import { NS } from '@ns'
+import { addRooted, getRooted, getServers, getUnrooted } from '/lib/init'
 import { SCRIPTS } from '/lib/main'
 import { wrapper, WrapperType } from '/lib/wrapper'
-import { addRooted, getRooted, getServers, getUnrooted } from '/starter'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')

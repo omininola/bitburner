@@ -1,9 +1,9 @@
 import { NS } from '@ns'
 import { calcFreeRam } from '/lib/calc'
+import { getServers } from '/lib/init'
 import { SCRIPTS } from '/lib/main'
 import { clamp } from '/lib/math'
 import { wrapper, WrapperType } from '/lib/wrapper'
-import { getServers } from '/starter'
 
 export async function main(ns: NS) {
     const servers = getServers()

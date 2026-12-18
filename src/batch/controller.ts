@@ -1,9 +1,9 @@
 import { NS } from '@ns'
 import { calcDelay, calcFreeRam, calcRamUsage, calcThreads } from '/lib/calc'
+import { getRooted } from '/lib/init'
 import { exec, TIME_WINDOW } from '/lib/main'
 import { checkTarget } from '/lib/setup'
 import { wrapper, WrapperType } from '/lib/wrapper'
-import { getRooted } from '/starter'
 import { Delay, Threads } from '/types/types'
 
 export async function main(ns: NS) {
@@ -60,7 +60,10 @@ export async function main(ns: NS) {
 
 function execBatch(ns: NS, target: string, server: string, threads: Threads, delay: Delay) {
     const hackPid = exec(ns, target, server, 'hack', threads['hack'], delay['hack'])
-    const weakenHackPid = exec(ns, target, server, 'weaken', threads['weakenHack'], delay['weakenHack'])
+
+    let weakenHackPid = -1
+    if (threads.weakenHack != 0) weakenHackPid = exec(ns, target, server, 'weaken', threads['weakenHack'], delay['weakenHack'])
+
     const growPid = exec(ns, target, server, 'grow', threads['grow'], delay['grow'])
     const weakenGrowPid = exec(ns, target, server, 'weaken', threads['weakenGrow'], delay['weakenGrow'])
 

@@ -1,8 +1,9 @@
 import { CodingContractName, NS } from '@ns'
+import React from 'react'
 import { dfs, viegenere } from '/lib/algorithm'
+import { getServers } from '/lib/init'
 import { factorial, isPrime } from '/lib/math'
 import { Contract, ContractAction, ContractType } from '/react/contract'
-import { getServers } from '/starter'
 
 export const FUNCTION_TABLE = new Map<CodingContractName, Function>([
     ['Find Largest Prime Factor', (data: any) => findLargestPrimeFactor(data)],

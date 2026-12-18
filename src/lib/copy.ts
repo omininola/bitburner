@@ -1,5 +1,5 @@
 import { NS } from '@ns'
-import { getServers } from '/starter'
+import { getServers } from '/lib/init'
 
 export async function copy(ns: NS, file: string) {
     const servers = getServers()

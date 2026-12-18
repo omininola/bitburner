@@ -2,7 +2,7 @@ import { CodingContractName, NS } from '@ns'
 import { COLORS } from '/lib/colors'
 import { clamp } from '/lib/math'
 import { wrapper, WrapperType } from '/lib/wrapper'
-import { TYPE_MAP } from '/starter/solver'
+import { FUNCTION_TABLE } from '/starter/solver'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
@@ -26,7 +26,7 @@ export async function main(ns: NS) {
     const dummies = clamp(flags['d'], min, max)
 
     ns.tprint(wrapper(`testing every implemented solver with ${dummies} dummies`, WrapperType.INFO))
-    for (const [type, func] of TYPE_MAP) {
+    for (const [type, func] of FUNCTION_TABLE) {
         if (!func) {
             ns.print(wrapper(`[${type}] not implemented yet`, WrapperType.WARN))
             continue

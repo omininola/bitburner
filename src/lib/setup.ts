@@ -1,8 +1,8 @@
 import { NS } from '@ns'
 import { calcFreeRam } from './calc'
 import { exec, isTargetReady, SCRIPTS } from './main'
+import { getRooted } from '/lib/init'
 import { wrapper, WrapperType } from '/lib/wrapper'
-import { getRooted } from '/starter'
 import { SetupMethod, SetupThreads } from '/types/types'
 
 export async function checkTarget(ns: NS, target: string) {
@@ -29,27 +29,30 @@ async function setupTarget(ns: NS, target: string) {
 
 async function execThreads(ns: NS, target: string, threads: number, scriptRam: number, method: SetupMethod, sleepTime: number) {
     const rooted = getRooted()
-    let rootedTried = 0
-    let currThreads = threads
+    let tries = 0
+    let threadsLeft = threads
 
-    while (currThreads > 0) {
+    while (threadsLeft > 0) {
         for (const server of rooted) {
-            rootedTried++
-            if (rootedTried == rooted.size) {
-                await ns.sleep(sleepTime)
-                rootedTried = 0
+            const freeRam = calcFreeRam(ns, server)
+            const threadsFit = Math.floor(freeRam / scriptRam)
+
+            if (threadsFit == 0) {
+                tries++
                 continue
             }
 
-            const freeRam = calcFreeRam(ns, server)
-            const threadsFit = Math.min(Math.floor(freeRam / scriptRam), currThreads)
-            if (threadsFit <= 0) continue
+            if (tries == rooted.size) {
+                await ns.sleep(sleepTime)
+                tries = 0
+                continue
+            }
 
             const pid = exec(ns, target, server, method, threadsFit, 0)
             if (pid == 0) continue
 
-            currThreads -= threadsFit
-            if (currThreads <= 0) break
+            threadsLeft -= threadsFit
+            if (threadsLeft <= 0) break
         }
     }
 }

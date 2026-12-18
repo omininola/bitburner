@@ -36,6 +36,12 @@ export function calcThreads(ns: NS, target: string, hackPercent: number): Thread
 
     let weakenGrow = Math.ceil(growSec / weakenPower)
 
+    // this is only used on the very start
+    if (hackSec + growSec <= weakenPower) {
+        weakenHack = 0
+        weakenGrow = 1
+    }
+
     return { hack, weakenHack, grow, weakenGrow }
 }
 
