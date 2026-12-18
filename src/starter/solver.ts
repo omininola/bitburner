@@ -1,79 +1,79 @@
 import { CodingContractName, NS } from '@ns'
 import { dfs, viegenere } from '/lib/algorithm'
 import { factorial, isPrime } from '/lib/math'
-import { wrapper, WrapperType } from '/lib/wrapper'
+import { Contract, ContractAction, ContractType } from '/react/contract'
+import React from '/react/react'
 import { getServers } from '/starter'
 
-export const TYPE_MAP = new Map<CodingContractName, Function | undefined>([
+export const FUNCTION_TABLE = new Map<CodingContractName, Function>([
     ['Find Largest Prime Factor', (data: any) => findLargestPrimeFactor(data)],
     ['Subarray with Maximum Sum', (data: any) => subarrayWithMaximumSum(data)],
-    ['Total Ways to Sum', undefined],
-    ['Total Ways to Sum II', undefined],
-    ['Spiralize Matrix', undefined],
+    ['Total Ways to Sum', (_data: any) => undefined],
+    ['Total Ways to Sum II', (_data: any) => undefined],
+    ['Spiralize Matrix', (_data: any) => undefined],
     ['Array Jumping Game', (data: any) => arrayJumpingGameI(data)],
     ['Array Jumping Game II', (data: any) => arrayJumpingGameII(data)],
-    ['Merge Overlapping Intervals', undefined],
-    ['Generate IP Addresses', undefined],
+    ['Merge Overlapping Intervals', (_data: any) => undefined],
+    ['Generate IP Addresses', (_data: any) => undefined],
     ['Algorithmic Stock Trader I', (data: any) => algorithmicStockTraderI(data)],
-    ['Algorithmic Stock Trader II', undefined],
-    ['Algorithmic Stock Trader III', undefined],
-    ['Algorithmic Stock Trader IV', undefined],
-    ['Minimum Path Sum in a Triangle', undefined],
+    ['Algorithmic Stock Trader II', (_data: any) => undefined],
+    ['Algorithmic Stock Trader III', (_data: any) => undefined],
+    ['Algorithmic Stock Trader IV', (_data: any) => undefined],
+    ['Minimum Path Sum in a Triangle', (_data: any) => undefined],
     ['Unique Paths in a Grid I', (data: any) => uniquePathsInAGridI(data)],
-    ['Unique Paths in a Grid II', undefined],
-    ['Shortest Path in a Grid', undefined],
-    ['Sanitize Parentheses in Expression', undefined],
-    ['Find All Valid Math Expressions', undefined],
-    ['HammingCodes: Integer to Encoded Binary', undefined],
-    ['HammingCodes: Encoded Binary to Integer', undefined],
-    ['Proper 2-Coloring of a Graph', undefined],
+    ['Unique Paths in a Grid II', (_data: any) => undefined],
+    ['Shortest Path in a Grid', (_data: any) => undefined],
+    ['Sanitize Parentheses in Expression', (_data: any) => undefined],
+    ['Find All Valid Math Expressions', (_data: any) => undefined],
+    ['HammingCodes: Integer to Encoded Binary', (_data: any) => undefined],
+    ['HammingCodes: Encoded Binary to Integer', (_data: any) => undefined],
+    ['Proper 2-Coloring of a Graph', (_data: any) => undefined],
     ['Compression I: RLE Compression', (data: any) => compressionI(data)],
-    ['Compression II: LZ Decompression', undefined],
-    ['Compression III: LZ Compression', undefined],
+    ['Compression II: LZ Decompression', (_data: any) => undefined],
+    ['Compression III: LZ Compression', (_data: any) => undefined],
     ['Encryption I: Caesar Cipher', (data: any) => encriptionI(data)],
     ['Encryption II: Vigenère Cipher', (data: any) => encriptionII(data)],
-    ['Square Root', undefined],
+    ['Square Root', (_data: any) => undefined],
     ['Total Number of Primes', (data: any) => totalNumberOfPrimes(data)],
-    ['Largest Rectangle in a Matrix', undefined],
+    ['Largest Rectangle in a Matrix', (_data: any) => undefined],
 ])
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 
+    let notImplemented = 0
+    let solved = 0
     const failed = new Set<string>()
-    const notImplemented = new Set<string>()
-    const solved = new Set<string>()
     while (true) {
         const contracts = getContracts(ns)
-        for (let [contract, server] of contracts) {
-            if (failed.has(contract) || notImplemented.has(contract)) continue
-            const type = ns.codingcontract.getContractType(contract, server)
-            const data = ns.codingcontract.getData(contract, server)
+        for (let [name, server] of contracts) {
+            if (failed.has(name)) continue
 
-            const func = TYPE_MAP.get(type)
-            if (!func) {
-                ns.print(wrapper(`${contract} at ${server} [${type}] not implemented yet`, WrapperType.WARN))
-                notImplemented.add(contract)
+            const contract = ns.codingcontract.getContract(name, server) as ContractType
+            contract['name'] = name
+            contract['server'] = server
+
+            const answer = FUNCTION_TABLE.get(contract.type)!(contract.data)
+            if (!answer) {
+                ns.printRaw(React.createElement(Contract, { contract, action: ContractAction.NOT_IMPLEMENTED }))
+                notImplemented++
                 continue
             }
 
-            const answer = func(data)
-            let success
-            success = ns.codingcontract.attempt(answer, contract, server)
-
+            const success = contract.submit(answer)
             if (success == '') {
-                ns.print(wrapper(`${contract} at ${server} failed (${answer})`, WrapperType.ERROR))
+                ns.printRaw(React.createElement(Contract, { contract, answer, action: ContractAction.FAILED }))
                 ns.toast(`${contract} at ${server} failed (${answer})`, 'error')
-                failed.add(contract)
+                failed.add(name)
                 continue
             }
 
-            solved.add(contract)
-            ns.print(`[SUCCESS] ${contract} at ${server} succeed (${answer}): ${success}`)
+            solved++
+            ns.printRaw(React.createElement(Contract, { contract, answer, success, action: ContractAction.SUCCEED }))
             ns.toast(`${contract} at ${server} succeed (${answer}): ${success}`, 'success')
         }
 
-        ns.ui.setTailTitle(`[SOLVED] ${solved.size} | [FAILED] ${failed.size} | [NOT IMPLEMENTED] ${notImplemented.size}`)
+        ns.ui.setTailTitle(`[SOLVED] ${solved} | [FAILED] ${failed.size} | [NOT IMPLEMENTED] ${notImplemented}`)
         await ns.sleep(1000 * 60) // 1 minute
     }
 }
