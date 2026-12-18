@@ -41,13 +41,13 @@ export const FUNCTION_TABLE = new Map<CodingContractName, Function>([
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 
-    let notImplemented = 0
     let solved = 0
+    const notImplemented = new Set<string>()
     const failed = new Set<string>()
     while (true) {
         const contracts = getContracts(ns)
         for (let [name, server] of contracts) {
-            if (failed.has(name)) continue
+            if (failed.has(name) || notImplemented.has(name)) continue
 
             const contract = ns.codingcontract.getContract(name, server) as ContractType
             contract['name'] = name
@@ -56,24 +56,24 @@ export async function main(ns: NS) {
             const answer = FUNCTION_TABLE.get(contract.type)!(contract.data)
             if (!answer) {
                 ns.printRaw(React.createElement(Contract, { contract, action: ContractAction.NOT_IMPLEMENTED }))
-                notImplemented++
+                notImplemented.add(contract.name)
                 continue
             }
 
             const success = contract.submit(answer)
             if (success == '') {
                 ns.printRaw(React.createElement(Contract, { contract, answer, action: ContractAction.FAILED }))
-                ns.toast(`${contract} at ${server} failed (${answer})`, 'error')
-                failed.add(name)
+                ns.toast(`${contract.name} at ${server} failed (${answer})`, 'error')
+                failed.add(contract.name)
                 continue
             }
 
             solved++
             ns.printRaw(React.createElement(Contract, { contract, answer, success, action: ContractAction.SUCCEED }))
-            ns.toast(`${contract} at ${server} succeed (${answer}): ${success}`, 'success')
+            ns.toast(`${contract.name} at ${server} succeed (${answer}): ${success}`, 'success')
         }
 
-        ns.ui.setTailTitle(`[SOLVED] ${solved} | [FAILED] ${failed.size} | [NOT IMPLEMENTED] ${notImplemented}`)
+        ns.ui.setTailTitle(`[SOLVED] ${solved} | [FAILED] ${failed.size} | [NOT IMPLEMENTED] ${notImplemented.size}`)
         await ns.sleep(1000 * 60) // 1 minute
     }
 }
