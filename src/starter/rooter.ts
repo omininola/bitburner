@@ -1,6 +1,5 @@
 import { NS } from '@ns'
-import { addRooted, getRooted, getServers, getUnrooted } from '/lib/init'
-import { SCRIPTS } from '/lib/main'
+import { addRooted, getRooted, getServers } from '/lib/init'
 import { wrapper, WrapperType } from '/lib/wrapper'
 
 export async function main(ns: NS) {
@@ -16,8 +15,8 @@ export async function main(ns: NS) {
             const isRootable = checkRootable(ns, s)
             if (isRootable) {
                 const nuke = ns.nuke(s)
-                ns.scp(Object.values(SCRIPTS), s, 'home')
-                ns.print(wrapper(`${s} got rooted, ${nuke} ${ns.getServer().openPortCount}`, WrapperType.INFO))
+                if (!nuke) continue
+                ns.print(wrapper(`${s} got rooted`, WrapperType.INFO))
                 addRooted(s)
                 unrooted.delete(s)
             }

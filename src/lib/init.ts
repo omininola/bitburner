@@ -15,11 +15,6 @@ export async function main(ns: NS) {
     initServers(ns, SERVERS)
     initRooted(ns, ROOTED)
     initUnrooted(UNROOTED)
-
-    // setting up servers
-    for (const s of SERVERS) {
-        ns.scp(Object.values(SCRIPTS), s, 'home')
-    }
 }
 
 function initServers(ns: NS, set: Set<string>) {
@@ -31,6 +26,7 @@ function initServers(ns: NS, set: Set<string>) {
             if (!seen.has(n)) {
                 seen.add(n)
                 queue.push(n)
+                ns.scp(Object.values(SCRIPTS), n, 'home')
             }
         }
     }

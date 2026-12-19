@@ -20,6 +20,11 @@ export async function main(ns: NS) {
 
             if (level < requiredLevel) continue
 
+            // TODO: deploy in other servers instead of home
+            // check if you have cloud servers, if so,
+            // check their RAM, if a RAM of a single one is greater than or equal too
+            // the home computer, simply run controllers there, now you have free RAM
+            // to run whatever you want on home, this is a mid game issue
             const pid = ns.exec(SCRIPTS.controller, 'home', undefined, target, 20)
             if (pid) {
                 ns.print(`[${target}] deployed [${ns.format.time(ns.getWeakenTime(target) * 2)}]`)
