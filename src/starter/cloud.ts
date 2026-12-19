@@ -5,14 +5,6 @@ import { SCRIPTS } from '/lib/main'
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 
-    const windowSize = ns.ui.windowSize()
-
-    const margin = 10
-    const width = 1000
-    const height = 100
-    ns.ui.resizeTail(width, height)
-    ns.ui.moveTail(windowSize[0] - width - margin, windowSize[1] - height - margin - 400 - margin)
-
     const minRam = 16
     const purchaseCost = ns.cloud.getServerCost(minRam)
 

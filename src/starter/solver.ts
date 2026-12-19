@@ -1,5 +1,4 @@
 import { CodingContractName, NS } from '@ns'
-import React from 'react'
 import { dfs, viegenere } from '/lib/algorithm'
 import { getServers } from '/lib/init'
 import { factorial, isPrime } from '/lib/math'

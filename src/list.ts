@@ -1,5 +1,6 @@
 import { NS } from '@ns'
 import { wrapper, WrapperType } from '/lib/wrapper'
+import { Link } from '/react/link'
 
 export async function main(ns: NS) {
     if (!ns.fileExists('AutoLink.exe', 'home')) {
@@ -29,7 +30,10 @@ export async function main(ns: NS) {
 
     for (const [server, path] of sorted) {
         if (!flags['a'] && !hackServers.includes(server)) continue
-        ns.tprintRaw(ns.ui.createConnectLink(['home', ...path], server))
+        const link = ns.ui.createConnectLink(['home', ...path], server)
+        const ports = ns.getServerNumPortsRequired(server)
+        const level = ns.getServerRequiredHackingLevel(server)
+        ns.tprintRaw(React.createElement(Link, { link, ports, level }))
     }
 }
 

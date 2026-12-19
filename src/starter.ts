@@ -2,6 +2,8 @@ import { NS } from '@ns'
 import { wrapper, WrapperType } from '/lib/wrapper'
 
 export async function main(ns: NS) {
+    ns.exec('lib/init.js', 'home')
+
     const flags = ns.flags([
         ['h', false],
         ['s', false],

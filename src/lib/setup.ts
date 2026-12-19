@@ -5,12 +5,8 @@ import { getRooted } from '/lib/init'
 import { wrapper, WrapperType } from '/lib/wrapper'
 import { SetupMethod, SetupThreads } from '/types/types'
 
-export async function checkTarget(ns: NS, target: string) {
-    if (!isTargetReady(ns, target)) return await setupTarget(ns, target)
-    return 0
-}
-
-async function setupTarget(ns: NS, target: string) {
+export async function setupTarget(ns: NS, target: string) {
+    if (isTargetReady(ns, target)) return
     const threads = calcThreadsForSetup(ns, target)
 
     const growRam = ns.getScriptRam(SCRIPTS.grow)
@@ -19,12 +15,14 @@ async function setupTarget(ns: NS, target: string) {
     const growTime = ns.getGrowTime(target)
     const weakenTime = ns.getWeakenTime(target)
 
-    ns.print(wrapper(`setting up target (${target}) [${ns.format.time(weakenTime)}]`, WrapperType.INFO))
+    ns.print(wrapper(`setting up target (${target})`, WrapperType.INFO))
+    ns.print(wrapper(`[+] ${ns.format.time(weakenTime)}`, WrapperType.INFO))
 
     await execThreads(ns, target, threads.grow, growRam, 'grow', growTime)
     await execThreads(ns, target, threads.weaken, weakenRam, 'weaken', weakenTime)
+    await ns.sleep(weakenTime)
 
-    return ns.getWeakenTime(target)
+    ns.print(wrapper(`done setting up target (${target})`, WrapperType.INFO))
 }
 
 async function execThreads(ns: NS, target: string, threads: number, scriptRam: number, method: SetupMethod, sleepTime: number) {
@@ -34,6 +32,12 @@ async function execThreads(ns: NS, target: string, threads: number, scriptRam: n
 
     while (threadsLeft > 0) {
         for (const server of rooted) {
+            if (tries == rooted.size) {
+                ns.print(wrapper(`[+] ${ns.format.time(sleepTime)}`, WrapperType.INFO))
+                await ns.sleep(sleepTime)
+                tries = 0
+            }
+
             const freeRam = calcFreeRam(ns, server)
             const threadsFit = Math.floor(freeRam / scriptRam)
 
@@ -42,17 +46,10 @@ async function execThreads(ns: NS, target: string, threads: number, scriptRam: n
                 continue
             }
 
-            if (tries == rooted.size) {
-                await ns.sleep(sleepTime)
-                tries = 0
-                continue
-            }
-
             const pid = exec(ns, target, server, method, threadsFit, 0)
             if (pid == 0) continue
 
             threadsLeft -= threadsFit
-            if (threadsLeft <= 0) break
         }
     }
 }

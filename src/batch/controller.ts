@@ -2,7 +2,7 @@ import { NS } from '@ns'
 import { calcDelay, calcFreeRam, calcRamUsage, calcThreads } from '/lib/calc'
 import { getRooted } from '/lib/init'
 import { exec, TIME_WINDOW } from '/lib/main'
-import { checkTarget } from '/lib/setup'
+import { setupTarget } from '/lib/setup'
 import { wrapper, WrapperType } from '/lib/wrapper'
 import { Delay, Threads } from '/types/types'
 
@@ -10,8 +10,7 @@ export async function main(ns: NS) {
     ns.disableLog('ALL')
 
     const target = getTarget(ns)
-    await ns.sleep(await checkTarget(ns, target))
-    ns.print(wrapper(`done setting up target (${target})`, WrapperType.INFO))
+    await setupTarget(ns, target)
 
     ns.atExit(() => {
         ns.tprint(wrapper(`finished hacking ${target}`, WrapperType.WARN))
@@ -24,7 +23,7 @@ export async function main(ns: NS) {
     while (true) {
         let threads = calcThreads(ns, target, hackPercent)
         while (threads.hack == -1) {
-            await ns.sleep(await checkTarget(ns, target))
+            await setupTarget(ns, target)
             threads = calcThreads(ns, target, hackPercent)
         }
 
@@ -81,6 +80,12 @@ function getTarget(ns: NS) {
     return target
 }
 
+// given the total cycles a server can handle
+// and the cycle time of the current target
+// calc a percentage that extracts most of the target using every cycle
+//
+// but the thing is, the cycle is calculated via this hackPercent...
+// maybe we should calc the cycle within this function
 export function calcHackPercent(ns: NS) {
     const percent = ns.args[1] ? Number(ns.args[1]) : 20
     return percent / 100

@@ -10,15 +10,15 @@ export async function main(ns: NS) {
         ns.ui.setTailTitle(`[ROOTER] ${getRooted().size}/${getServers().size}`)
     })
 
-    let unrooted = getUnrooted()
+    let unrooted = getServers() // getUnrooted()
     while (unrooted.size > 0) {
         for (const s of unrooted) {
             const isRootable = checkRootable(ns, s)
             if (isRootable) {
-                ns.nuke(s)
+                const nuke = ns.nuke(s)
                 ns.scp(Object.values(SCRIPTS), s, 'home')
+                ns.print(wrapper(`${s} got rooted, ${nuke} ${ns.getServer().openPortCount}`, WrapperType.INFO))
                 addRooted(s)
-                ns.print(wrapper(`${s} got rooted`, WrapperType.INFO))
                 unrooted.delete(s)
             }
         }
