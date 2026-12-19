@@ -11,9 +11,11 @@ export async function main(ns: NS) {
 
     const targets = getTargets(ns)
     let attacked = new Set<string>()
+    const timeLimit = 1000 * 60 * 20 // 20 minutes
     while (targets.size > attacked.size) {
         for (const target of targets) {
             if (attacked.has(target) || !getRooted().has(target)) continue
+            if (ns.getWeakenTime(target) > timeLimit) continue
 
             const requiredLevel = ns.getServerRequiredHackingLevel(target)
             const level = ns.getHackingLevel()
