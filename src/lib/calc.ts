@@ -1,5 +1,6 @@
 import { NS } from '@ns'
 import { SCRIPTS, TIME_WINDOW } from './main'
+import { wrapper, WrapperType } from '/lib/wrapper'
 import { Delay, RamUsage, Threads } from '/types/types'
 
 export function calcFreeRam(ns: NS, server: string) {
@@ -24,6 +25,26 @@ export function calcThreads(ns: NS, target: string, hackPercent: number): Thread
 
     const weakenPower = ns.weakenAnalyze(1)
 
+    if (hackAmount < 0) {
+        ns.print(wrapper('hack amount < 0', WrapperType.WARN))
+    }
+
+    if (hackAmount > ns.getServerMoneyAvailable(target)) {
+        ns.print(wrapper('hack amount > money available', WrapperType.WARN))
+    }
+
+    if (ns.getServerMoneyAvailable(target) == 0) {
+        ns.print(wrapper('money available == 0', WrapperType.WARN))
+    }
+
+    if (ns.getHackingLevel() < ns.getServerRequiredHackingLevel(target)) {
+        ns.print(wrapper('hacking level < required level', WrapperType.WARN))
+    }
+
+    if (ns.getServerSecurityLevel(target) >= 100) {
+        ns.print(wrapper('security level >= 100', WrapperType.WARN))
+    }
+
     let hack = Math.floor(ns.hackAnalyzeThreads(target, hackAmount))
     const hackSec = ns.hackAnalyzeSecurity(hack, target)
 
@@ -31,7 +52,7 @@ export function calcThreads(ns: NS, target: string, hackPercent: number): Thread
 
     const stolenAmount = Math.ceil(maxMoney * (ns.hackAnalyze(target) * hack))
     const multiplier = Math.max(maxMoney / (maxMoney - stolenAmount), 1)
-    let grow = Math.max(Math.ceil(ns.growthAnalyze(target, multiplier)), 1)
+    let grow = Math.max(Math.ceil(ns.growthAnalyze(target, multiplier) + 1), 1)
     const growSec = ns.growthAnalyzeSecurity(grow)
 
     let weakenGrow = Math.ceil(growSec / weakenPower)

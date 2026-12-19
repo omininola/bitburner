@@ -39,7 +39,7 @@ async function execThreads(ns: NS, target: string, threads: number, scriptRam: n
             }
 
             const freeRam = calcFreeRam(ns, server)
-            const threadsFit = Math.floor(freeRam / scriptRam)
+            const threadsFit = Math.min(Math.floor(freeRam / scriptRam), threadsLeft)
 
             if (threadsFit == 0) {
                 tries++
