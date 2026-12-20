@@ -1,6 +1,6 @@
 import { NS } from '@ns'
 import { wrapper, WrapperType } from '/lib/wrapper'
-import { Link } from '/react/link'
+import { Link, ServerLink } from '/react/link'
 
 export async function main(ns: NS) {
     if (!ns.fileExists('AutoLink.exe', 'home')) {
@@ -11,6 +11,7 @@ export async function main(ns: NS) {
     const flags = ns.flags([
         ['h', false],
         ['a', false],
+        ['l', false],
     ])
 
     if (flags['h']) {
@@ -18,6 +19,7 @@ export async function main(ns: NS) {
         ns.tprint(wrapper(`by default it only shows faction servers`, WrapperType.INFO))
         ns.tprint(wrapper(`[-h] show this message`, WrapperType.INFO))
         ns.tprint(wrapper(`[-a] lists all servers`, WrapperType.INFO))
+        ns.tprint(wrapper(`[-l] sort servers by level`, WrapperType.INFO))
         return
     }
 
@@ -26,15 +28,15 @@ export async function main(ns: NS) {
     const seen = new Set<string>()
     const servers = dfs(ns, 'home', new Map(), seen, [])
 
-    const sorted = new Map([...servers.entries()].sort())
-
-    for (const [server, path] of sorted) {
+    const updated: ServerLink[] = []
+    for (const [server, path] of servers) {
         if (!flags['a'] && !hackServers.includes(server)) continue
         const link = ns.ui.createConnectLink(['home', ...path], server)
         const ports = ns.getServerNumPortsRequired(server)
         const level = ns.getServerRequiredHackingLevel(server)
-        ns.tprintRaw(React.createElement(Link, { link, ports, level }))
+        updated.push({ link, ports, level })
     }
+    ns.tprintRaw(React.createElement(Link, { servers: updated, theme: ns.ui.getTheme(), sortByLevel: flags['l'] }))
 }
 
 function dfs(ns: NS, server: string, map: Map<string, string[]>, seen: Set<string>, previous: string[]) {
