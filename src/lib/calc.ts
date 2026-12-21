@@ -1,12 +1,9 @@
-import { NS } from '@ns'
-import { SCRIPTS, TIME_WINDOW } from './main'
-import { wrapper, WrapperType } from '/lib/wrapper'
-import { Delay, RamUsage, Threads } from '/types/types'
+import { NS, Player, Server } from '@ns'
+import { SCRIPTS, SECURITY, TIME_WINDOW } from './main'
+import { Delay, RamUsage, SetupThreads, Threads } from '/types/types'
 
-export function calcFreeRam(ns: NS, server: string) {
-    const max = ns.getServerMaxRam(server)
-    const used = ns.getServerUsedRam(server)
-    return max - used
+export function calcFreeRam(server: Server) {
+    return server.maxRam - server.ramUsed
 }
 
 export function calcRamUsage(ns: NS, threads: Threads): RamUsage {
@@ -19,57 +16,45 @@ export function calcRamUsage(ns: NS, threads: Threads): RamUsage {
     return { hack, weakenHack, grow, weakenGrow, total }
 }
 
-export function calcThreads(ns: NS, target: string, hackPercent: number): Threads {
-    const maxMoney = ns.getServerMaxMoney(target)
-    const hackAmount = maxMoney * hackPercent
+export function calcThreadsForSetup(ns: NS, target: Server, player: Player): SetupThreads {
+    const weakenPower = SECURITY['weaken']
+    const grow = Math.ceil(ns.formulas.hacking.growThreads(target, player, target.moneyMax!))
+    const growSec = grow * SECURITY['grow']
+    const weakenGrow = Math.ceil(growSec / weakenPower)
+    const weakenOverflow = Math.ceil((target.hackDifficulty! - target.minDifficulty!) / weakenPower)
+    const weaken = weakenGrow + weakenOverflow
 
-    const weakenPower = ns.weakenAnalyze(1)
+    return { grow, weaken }
+}
 
-    if (hackAmount < 0) {
-        ns.print(wrapper('hack amount < 0', WrapperType.WARN))
-    }
+export function calcSetupRam(ns: NS, threads: SetupThreads) {
+    const grow = ns.getScriptRam(SCRIPTS.grow) * threads.grow
+    const weaken = ns.getScriptRam(SCRIPTS.weaken) * threads.weaken
+    const total = grow + weaken
 
-    if (hackAmount > ns.getServerMoneyAvailable(target)) {
-        ns.print(wrapper('hack amount > money available', WrapperType.WARN))
-    }
+    return { grow, weaken, total }
+}
 
-    if (ns.getServerMoneyAvailable(target) == 0) {
-        ns.print(wrapper('money available == 0', WrapperType.WARN))
-    }
-
-    if (ns.getHackingLevel() < ns.getServerRequiredHackingLevel(target)) {
-        ns.print(wrapper('hacking level < required level', WrapperType.WARN))
-    }
-
-    if (ns.getServerSecurityLevel(target) >= 100) {
-        ns.print(wrapper('security level >= 100', WrapperType.WARN))
-    }
-
-    let hack = Math.floor(ns.hackAnalyzeThreads(target, hackAmount))
-    const hackSec = ns.hackAnalyzeSecurity(hack, target)
-
-    let weakenHack = Math.ceil(hackSec / weakenPower)
-
-    const stolenAmount = Math.ceil(maxMoney * (ns.hackAnalyze(target) * hack))
-    const multiplier = Math.max(maxMoney / (maxMoney - stolenAmount), 1)
-    let grow = Math.max(Math.ceil(ns.growthAnalyze(target, multiplier) + 1), 1)
-    const growSec = ns.growthAnalyzeSecurity(grow)
-
-    let weakenGrow = Math.ceil(growSec / weakenPower)
-
-    // this is only used on the very start
-    if (hackSec + growSec <= weakenPower) {
-        weakenHack = 0
-        weakenGrow = 1
-    }
+export function calcThreads(ns: NS, server: Server, player: Player, hackPercent: number): Threads {
+    const hackOneThread = ns.formulas.hacking.hackPercent(server, player)
+    const hack = Math.ceil(hackPercent / hackOneThread)
+    const hackSec = hack * SECURITY['hack']
+    const stolen = server.moneyMax! * (hack * hackOneThread)
+    const weakenPower = SECURITY['weaken']
+    const weakenHack = Math.ceil(hackSec / weakenPower)
+    const grow = Math.ceil(
+        ns.formulas.hacking.growThreads({ ...server, moneyAvailable: server['moneyAvailable']! - stolen }, player, server.moneyMax!)
+    )
+    const growSec = grow * SECURITY['grow']
+    const weakenGrow = Math.ceil(growSec / weakenPower)
 
     return { hack, weakenHack, grow, weakenGrow }
 }
 
-export function calcDelay(ns: NS, target: string): Delay {
-    const hackTime = ns.getHackTime(target)
-    const growTime = ns.getGrowTime(target)
-    const weakenTime = ns.getWeakenTime(target)
+export function calcDelay(ns: NS, server: Server, player: Player): Delay {
+    const hackTime = ns.formulas.hacking.hackTime(server, player)
+    const growTime = ns.formulas.hacking.growTime(server, player)
+    const weakenTime = ns.formulas.hacking.weakenTime(server, player)
 
     const hack = weakenTime - hackTime - TIME_WINDOW
     const weakenHack = 0

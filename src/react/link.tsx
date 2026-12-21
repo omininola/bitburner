@@ -41,7 +41,7 @@ export function Link({ servers, theme, sortByLevel }: Props) {
                     .map(({ link, ports, level }) => {
                         return (
                             <tr style={trStyle}>
-                                <td style={{ ...tdStyle, cursor: 'pointer' }}>{link as React.ReactNode}</td>
+                                <td style={{ ...tdStyle, cursor: 'pointer' }}>{link as React.ReactElement}</td>
                                 <td style={{ ...tdStyle, textAlign: 'center' }}>{ports}</td>
                                 <td style={{ ...tdStyle, textAlign: 'center' }}>{level}</td>
                             </tr>
