@@ -2,8 +2,14 @@ import { NS, Player, Server } from '@ns'
 import { SCRIPTS, SECURITY, TIME_WINDOW } from './main'
 import { Delay, RamUsage, SetupThreads, Threads } from '/types/types'
 
+// better for scripts that already use getServer() and getPlayer()
 export function calcFreeRam(server: Server) {
     return server.maxRam - server.ramUsed
+}
+
+// better for single scripts that do not use getServer() and getPlayer()
+export function calcFreeRamWithoutServer(ns: NS, server: string) {
+    return ns.getServerMaxRam(server) - ns.getServerUsedRam(server)
 }
 
 export function calcRamUsage(ns: NS, threads: Threads): RamUsage {
@@ -43,7 +49,7 @@ export function calcThreads(ns: NS, server: Server, player: Player, hackPercent:
     const weakenPower = SECURITY['weaken']
     const weakenHack = Math.ceil(hackSec / weakenPower)
     const grow = Math.ceil(
-        ns.formulas.hacking.growThreads({ ...server, moneyAvailable: server['moneyAvailable']! - stolen }, player, server.moneyMax!)
+        ns.formulas.hacking.growThreads({ ...server, moneyAvailable: server['moneyMax']! - stolen }, player, server.moneyMax!)
     )
     const growSec = grow * SECURITY['grow']
     const weakenGrow = Math.ceil(growSec / weakenPower)

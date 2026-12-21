@@ -1,5 +1,5 @@
 import { NS } from '@ns'
-import { calcFreeRam } from '/lib/calc'
+import { calcFreeRamWithoutServer } from '/lib/calc'
 import { getServers } from '/lib/init'
 import { SCRIPTS } from '/lib/main'
 import { clamp } from '/lib/math'
@@ -26,7 +26,7 @@ export async function main(ns: NS) {
         for (const server of servers) {
             if (ns.scriptRunning(SCRIPTS.share, server)) continue
 
-            const free = calcFreeRam(ns, server)
+            const free = calcFreeRamWithoutServer(ns, server)
             const toUse = free * ratio
 
             const threads = Math.floor(toUse / ns.getScriptRam(SCRIPTS.share))
