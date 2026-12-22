@@ -1,15 +1,16 @@
 import { NS } from '@ns'
-import { addRooted, getRooted, getServers } from '/lib/init'
+import { addRooted, getRooted, getServers, getUnrooted } from '/lib/init'
 import { wrapper, WrapperType } from '/lib/wrapper'
 
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 
-    ns.atExit(() => {
-        ns.ui.setTailTitle(`[ROOTER] ${getRooted().size}/${getServers().size}`)
-    })
+    if (!ns.fileExists('NUKE.exe')) {
+        ns.tprint(wrapper(`NUKE.exe does not exist`, WrapperType.INFO))
+        return
+    }
 
-    let unrooted = getServers() // getUnrooted()
+    let unrooted = getUnrooted()
     while (unrooted.size > 0) {
         for (const s of unrooted) {
             const isRootable = checkRootable(ns, s)

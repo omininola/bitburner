@@ -5,6 +5,7 @@ import { SCRIPTS } from '/lib/main'
 import { clamp } from '/lib/math'
 import { wrapper, WrapperType } from '/lib/wrapper'
 
+// TODO: run shares every 10s instead of trying to run it every 100ms
 export async function main(ns: NS) {
     const servers = getServers()
 

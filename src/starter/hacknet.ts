@@ -1,5 +1,6 @@
 import { NS } from '@ns'
 
+// TODO: check for maxxed out hacknet nodes
 export async function main(ns: NS) {
     while (true) {
         const totalMoney = ns.getServerMoneyAvailable()

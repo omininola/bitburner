@@ -4,6 +4,7 @@ import { clamp } from '/lib/math'
 import { wrapper, WrapperType } from '/lib/wrapper'
 import { FUNCTION_TABLE } from '/starter/solver'
 
+// TODO: turn this into a react component
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 

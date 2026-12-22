@@ -4,17 +4,20 @@ import { SCRIPTS } from '/lib/main'
 const SERVERS = new Set<string>()
 const ROOTED = new Set<string>()
 const UNROOTED = new Set<string>()
+const TARGETS = new Set<string>()
 
 export async function main(ns: NS) {
     // clearing sets
     SERVERS.clear()
     ROOTED.clear()
     UNROOTED.clear()
+    TARGETS.clear()
 
     // initializing sets
     initServers(ns, SERVERS)
     initRooted(ns, ROOTED)
     initUnrooted(UNROOTED)
+    initTargets(ns, TARGETS)
 }
 
 function initServers(ns: NS, set: Set<string>) {
@@ -46,6 +49,13 @@ function initUnrooted(set: Set<string>) {
     }
 }
 
+function initTargets(ns: NS, set: Set<string>) {
+    const targets = set
+    for (const s of SERVERS) {
+        if (s != 'home' && !ns.cloud.getServerNames().includes(s) && ns.getServerMaxMoney(s) != 0) targets.add(s)
+    }
+}
+
 export function getServers() {
     return new Set(SERVERS)
 }
@@ -58,6 +68,10 @@ export function getUnrooted() {
     return new Set(UNROOTED)
 }
 
+export function getTargets() {
+    return new Set(TARGETS)
+}
+
 export function addServer(server: string) {
     SERVERS.add(server)
 }
@@ -65,4 +79,8 @@ export function addServer(server: string) {
 export function addRooted(server: string) {
     ROOTED.add(server)
     UNROOTED.delete(server)
+}
+
+export function addTarget(server: string) {
+    TARGETS.add(server)
 }

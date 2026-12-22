@@ -12,21 +12,22 @@ export async function main(ns: NS) {
 
     const playerRam = Array.from(getRooted()).reduce((acc, cur) => (acc += ns.getServerMaxRam(cur)), 0)
 
-    const setupThreads = calcThreadsForSetup(ns, target, player)
+    const setupThreads = calcThreadsForSetup(ns, targetName)
     const setupRam = calcSetupRam(ns, { grow: setupThreads.grow, weaken: setupThreads.weaken }).total
 
-    const cycleThreads = calcThreads(ns, target, player, hackPercent / 100)
+    const cycleThreads = calcThreads(ns, targetName, hackPercent / 100)
     const cycleRam = calcRamUsage(ns, cycleThreads).total
 
     const hackOneThread = ns.formulas.hacking.hackPercent(target, player)
     const stolen = target.moneyMax! * (cycleThreads.hack * hackOneThread)
 
+    // TODO: turn this into a react node
     ns.tprint(`
 ==== SERVER ====
 SERVER: ${target.hostname}
 MAX MONEY: ${ns.format.money(target.moneyMax!)}
 AVAILABLE MONEY: ${ns.format.money(target.moneyAvailable!)}
-IS READY: ${isTargetReady(ns, target).toString().toUpperCase()}
+IS READY: ${isTargetReady(ns, target.hostname).toString().toUpperCase()}
 
 
 ==== PLAYER ====

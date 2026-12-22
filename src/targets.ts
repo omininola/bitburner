@@ -14,9 +14,9 @@ export async function main(ns: NS) {
         const server = ns.getServer(s)
         const player = ns.getPlayer()
 
-        const serverName = s.padEnd(30)
+        const serverName = s.padEnd(18)
         const isHackable = player.skills.hacking >= server.requiredHackingSkill!
-        const isReady = isTargetReady(ns, server)
+        const isReady = isTargetReady(ns, server.hostname)
 
         const hackableStr = isHackable.toString().padEnd(5)
         const readyStr = isReady.toString().padEnd(5)

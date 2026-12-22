@@ -1,4 +1,4 @@
-import { NS, Server } from '@ns'
+import { NS } from '@ns'
 import { calcDelay, calcFreeRam, calcRamUsage, calcThreads } from '/lib/calc'
 import { getRooted } from '/lib/init'
 import { exec, TIME_WINDOW } from '/lib/main'
@@ -9,33 +9,33 @@ import { Delay, Threads } from '/types/types'
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 
-    const targetName = ns.args[0] ? ns.args[0].toString() : 'n00dles'
-    const target = ns.getServer(targetName)
-    const player = ns.getPlayer()
-    await setupTarget(ns, target, player)
+    const target = ns.args[0] ? ns.args[0].toString() : 'n00dles'
+    await setupTarget(ns, target)
 
     ns.atExit(() => {
-        ns.tprint(wrapper(`finished hacking ${target.hostname}`, WrapperType.WARN))
+        ns.tprint(wrapper(`finished hacking ${target}`, WrapperType.WARN))
     })
 
     let hackPercent = (ns.args[1] ? Number(ns.args[1]) : 20) / 100
     let tries = 0
     let batches = 0
     ns.print(
-        wrapper(`starting batches [${ns.format.time(ns.formulas.hacking.weakenTime(target, player) + TIME_WINDOW * 2)}]`, WrapperType.INFO)
+        wrapper(
+            `starting batches [${ns.format.time(ns.formulas.hacking.weakenTime(ns.getServer(target), ns.getPlayer()) + TIME_WINDOW * 2)}]`,
+            WrapperType.INFO
+        )
     )
     while (true) {
-        let threads = calcThreads(ns, target, player, hackPercent)
+        let threads = calcThreads(ns, target, hackPercent)
         while (threads.hack == -1) {
-            await setupTarget(ns, target, player)
-            threads = calcThreads(ns, target, player, hackPercent)
+            await setupTarget(ns, target)
+            threads = calcThreads(ns, target, hackPercent)
         }
 
         const ramUsage = calcRamUsage(ns, threads)
         const rooted = getRooted()
-        for (const s of rooted) {
-            const server = ns.getServer(s)
-            const freeRam = calcFreeRam(server)
+        for (const server of rooted) {
+            const freeRam = calcFreeRam(ns, server)
 
             if (ramUsage.total > freeRam) {
                 tries++
@@ -43,13 +43,14 @@ export async function main(ns: NS) {
             }
 
             if (tries >= rooted.size) {
-                const waitTime = ns.formulas.hacking.weakenTime(target, player) - batches * (TIME_WINDOW * 5) + TIME_WINDOW
+                const waitTime =
+                    ns.formulas.hacking.weakenTime(ns.getServer(target), ns.getPlayer()) - batches * (TIME_WINDOW * 5) + TIME_WINDOW
                 await ns.sleep(waitTime)
                 tries = 0
                 break
             }
 
-            const delay = calcDelay(ns, target, player)
+            const delay = calcDelay(ns, target)
             execBatch(ns, target, server, threads, delay)
 
             batches++
@@ -62,12 +63,9 @@ export async function main(ns: NS) {
     }
 }
 
-function execBatch(ns: NS, target: Server, server: Server, threads: Threads, delay: Delay) {
+function execBatch(ns: NS, target: string, server: string, threads: Threads, delay: Delay) {
     const hackPid = exec(ns, target, server, 'hack', threads['hack'], delay['hack'])
-
-    let weakenHackPid = -1
-    if (threads.weakenHack != 0) weakenHackPid = exec(ns, target, server, 'weaken', threads['weakenHack'], delay['weakenHack'])
-
+    const weakenHackPid = exec(ns, target, server, 'weaken', threads['weakenHack'], delay['weakenHack'])
     const growPid = exec(ns, target, server, 'grow', threads['grow'], delay['grow'])
     const weakenGrowPid = exec(ns, target, server, 'weaken', threads['weakenGrow'], delay['weakenGrow'])
 

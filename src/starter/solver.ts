@@ -37,6 +37,7 @@ export const FUNCTION_TABLE = new Map<CodingContractName, Function>([
     ['Largest Rectangle in a Matrix', (_data: any) => undefined],
 ])
 
+// TODO: cleanup the code and implement new algorithms
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 

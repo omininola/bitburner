@@ -1,5 +1,6 @@
 import { NS } from '@ns'
 
+// TODO: implement darknet.js
 export async function main(ns: NS) {
     // It seems that every server has its own password
     // I don't know if they change over resets on augmentations or bitnodes

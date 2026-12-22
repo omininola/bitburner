@@ -2,6 +2,7 @@ import { NS } from '@ns'
 import { addRooted, addServer } from '/lib/init'
 import { SCRIPTS } from '/lib/main'
 
+// TODO: rewrite this whole function
 export async function main(ns: NS) {
     ns.disableLog('ALL')
 
